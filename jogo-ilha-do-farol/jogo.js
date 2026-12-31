@@ -1073,6 +1073,7 @@ function entrar(s,novoJogo,pula){ligaSom();S=s;if(est()!==estacaoChao)pintaChao(
   if(S.pro)prologo();else if(novoJogo)emCasaNova()}
 const ELA_N={n:CONFIG.ela.nome,f:ELA};
 const guarda=(()=>{try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t');return true}catch(e){return false}})();if(!guarda)$('semsalvar').hidden=false;
+$('previa').hidden=true;$('bnovo').hidden=false;
 const salvo=ler();if(salvo){$('bcont').hidden=false;$('bnovo').textContent='Novo jogo';$('bnovo').classList.add('b2')}
 $('bcont').onclick=()=>entrar(salvo);
 $('bnovo').onclick=async()=>{const o=salvo?await falar(null,'Começar de novo apaga o jogo salvo.',['Cancelar','Apagar e começar','Apagar e pular a farmácia']):1;if(o<1)return;entrar(novo(),true,o===2)};
