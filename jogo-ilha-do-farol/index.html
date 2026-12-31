@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ilha do Farol</title>
+<meta name="claude:search" content="Jogo de fazenda em pixel art numa ilha brasileira. A pessoa planta, rega, pesca, junta conchas, faz amizade com moradores e um gato, e encontra oito cartas que reacendem um farol. Visto de cima, com dia e noite, chuva e estações. Joga no celular ou no computador. Farming game, cozy game, simulador de fazenda.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--mar:#123c4e;--fundo:#0d2a3a;--papel:#fff3dc;--tinta:#2b2540;--coral:#f0644b;--sol:#ffc857;--linha:#d9bf94}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--fundo);color:var(--tinta);color-scheme:light;font:18px/1.4 "Pixelify Sans",ui-monospace,monospace;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#tela{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;display:block}
+canvas{image-rendering:pixelated}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(10px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
+#hud button{pointer-events:auto}
+.topo{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.placa{background:var(--fundo);color:var(--papel);border-radius:8px;padding:6px 12px;line-height:1.25}
+.placa b{font-size:22px;font-weight:600}
+#dia{font-size:16px;white-space:nowrap}.dir .placa{padding-inline:10px}
+.dir{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.dir .placa{display:flex;align-items:center;gap:6px;min-height:44px}
+#pista{margin-top:8px;max-width:300px;width:fit-content;color:var(--tinta);background:var(--papel);border-radius:8px;padding:5px 12px;font-size:16px;line-height:1.25}#pista:empty{display:none}
+.base{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px}
+#energia{width:240px;height:12px;background:var(--fundo);border-radius:6px;padding:3px}
+#energia i{display:block;height:6px;border-radius:3px;background:var(--sol)}
+#barra{display:flex;gap:5px;background:var(--fundo);padding:5px;border-radius:12px}
+#barra button{width:52px;height:52px;border-radius:8px;background:#1d4a5e;position:relative;padding:0}
+#barra button[aria-pressed=true]{background:var(--coral)}
+#barra img{width:32px;height:32px;image-rendering:pixelated;display:block;margin:auto;pointer-events:none}
+#barra span{position:absolute;right:4px;bottom:0;color:#fff;font-size:15px;text-shadow:0 1px 0 #000}
+#acao{background:var(--coral);color:#2b1020;border-radius:10px;padding:4px 18px;font-weight:600;font-size:18px;box-shadow:0 4px 0 #a5392c}
+#acao:active{transform:translateY(3px);box-shadow:0 1px 0 #a5392c}
+@media(pointer:coarse){#acao{position:absolute;right:14px;bottom:92px;width:92px;height:92px;border-radius:50%;padding:4px;font-size:16px;line-height:1.1}.tecla{display:none}}
+#aviso{position:fixed;left:50%;top:26%;transform:translateX(-50%);background:var(--papel);padding:8px 16px;border-radius:8px;pointer-events:none;max-width:88vw;text-align:center;z-index:6}
+#titulo{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:max(7vh,20px) max(6vw,20px);z-index:3}
+#titulo h1{margin:0;font-size:clamp(52px,11vw,108px);line-height:.88;font-weight:700;color:var(--papel);text-shadow:0 5px 0 #7c2c45;max-width:5.5em}
+#titulo p{margin:16px 0 0;color:var(--papel);font-size:20px;max-width:22em;text-shadow:0 2px 0 var(--fundo)}
+.botoes{display:flex;flex-wrap:wrap;gap:12px}
+.bt{background:var(--coral);color:#2b1020;font-weight:600;border-radius:10px;padding:8px 22px;box-shadow:0 4px 0 #a5392c}
+.bt.b2{background:var(--papel);color:var(--tinta);box-shadow:0 4px 0 var(--linha)}
+.bt:disabled{opacity:.45;cursor:default}
+#veu{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px}
+#veu.fala{align-items:flex-end;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+#veu.escuro{background:#0d2a3acc}
+.caixa{background:var(--papel);border-radius:14px;width:min(620px,100%);max-height:88vh;overflow:auto;padding:18px 20px;box-shadow:0 6px 0 var(--linha)}
+.caixa h2{margin:0 0 10px;font-size:26px;line-height:1.1}
+.dlg{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px}
+.dlg canvas{width:84px;height:84px;background:#8fd0c8;border-radius:10px}
+.dlg b{color:#b03a2c;font-size:20px}.dlg p{margin:2px 0 8px;min-height:2.8em}
+.op{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:2px solid #eedcb8}
+.item img{width:32px;height:32px;image-rendering:pixelated}.item small{display:block;font-size:15px;color:#6a5a5a}
+.item .op{margin:0;gap:6px;flex-wrap:nowrap}.item .bt{padding:4px 12px;font-size:16px}
+.carta{width:min(520px,100%);background:#fffaf0;border-radius:4px;padding:0;box-shadow:0 8px 0 #0003}
+.carta::before{content:"";display:block;height:12px;background:repeating-linear-gradient(115deg,var(--coral) 0 16px,#fffaf0 16px 28px,#2d7f93 28px 44px,#fffaf0 44px 56px)}
+.carta>div{padding:22px 26px 26px}.carta p{white-space:pre-line;font-size:19px;line-height:1.5;margin:0 0 18px;user-select:text}
+#anel{display:block;width:200px;height:200px;margin:6px auto}
+.grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 16px}
+.grade button{aspect-ratio:1;background:#f3dfb8;border-radius:10px;font-size:15px;line-height:1.1;padding:4px}
+.grade button:disabled{opacity:.5;cursor:default}
+.grade img{width:36px;height:36px;display:block;margin:0 auto 4px;image-rendering:pixelated}
+@media(max-width:520px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}.placa b{font-size:19px}#pista{max-width:62vw}.dlg{grid-template-columns:60px minmax(0,1fr)}.dlg canvas{width:60px;height:60px}}
+#noite{position:fixed;inset:0;background:#0d1530;z-index:4;opacity:0;pointer-events:none;transition:opacity .5s}
+</style>
+</head>
+<body>
+<canvas id="tela" aria-label="Ilha do Farol, jogo"></canvas>
+<div id="hud" hidden>
+  <div class="topo"><div class="placa"><div id="dia"></div><b id="hora"></b></div>
+  <div class="dir"><div class="placa"><img id="imoeda" alt="Moedas" width="24" height="24"><b id="moedas"></b></div>
+  <button class="placa" id="bcartas" aria-label="Cartas"><img id="icarta" alt="" width="24" height="24"><b id="ncartas"></b></button>
+  <button class="placa" id="bsom">Som</button></div></div>
+  <div id="pista"></div>
+  <div class="base"><button id="acao"></button><div id="energia" role="img" aria-label="Energia"><i></i></div><div id="barra"></div></div>
+</div>
+<div id="noite"></div>
+<div id="titulo"><div><h1>Ilha do Farol</h1><p id="dedica"></p></div><div class="botoes"><button class="bt" id="bcont" hidden>Continuar</button><button class="bt" id="bnovo">Começar</button></div></div>
+<div id="aviso" role="status" hidden></div>
+<div id="veu" hidden></div>
+
+<script>
+/* ============ PERSONALIZE AQUI ============ */
+const CONFIG = {
+  dedicatoria: 'Uma ilha inteira feita para você.',
+  ela:  { nome:'Flor' },
+  par:  { nome:'Amor', pele:'#d9a077', cabelo:'#2f2430', estilo:'curto', roupa:'#2d7f93', saia:'#3b3a5a' },
+  gato: { nome:'Pipoca', cor:'#f2a65a' },
+  // Oito memórias, na ordem em que aparecem no jogo.
+  cartas: [
+    ['Como tudo começou','Texto de exemplo.\n\nAqui entra a história do dia em que vocês se conheceram.'],
+    ['Nosso primeiro encontro','Texto de exemplo.\n\nAqui entra o que vocês fizeram, comeram e conversaram.'],
+    ['A nossa maior risada','Texto de exemplo.\n\nAqui entra aquela piada que só vocês dois entendem.'],
+    ['Um lugar só nosso','Texto de exemplo.\n\nAqui entra uma viagem, uma rua ou um cantinho de vocês.'],
+    ['Uma mania sua que eu amo','Texto de exemplo.\n\nAqui entra um detalhe que só quem convive percebe.'],
+    ['Quando você cuidou de mim','Texto de exemplo.\n\nAqui entra um dia difícil que ficou mais leve.'],
+    ['O que eu admiro em você','Texto de exemplo.\n\nAqui entra uma conquista dela que te deu orgulho.'],
+    ['O nosso próximo plano','Texto de exemplo.\n\nAqui entra um sonho que vocês ainda vão realizar.']
+  ],
+  final: {
+    falas: ['Você acendeu o farol.','Cada luz dessas é um pedaço da nossa história.','E eu queria ver esta última com você.'],
+    titulo: 'Para você',
+    texto: 'Texto de exemplo.\n\nAqui entra a mensagem final, a mais importante do jogo.'
+  }
+};
+/* ========================================== */
+</script>
+<script src="jogo.js"></script>
+</body>
+</html>
