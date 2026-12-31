@@ -10,7 +10,7 @@ const FASES=[
    onde: lugar em quadros do mapa; segue: os dois andam juntos; prazo: em dias */
 const MIS=[
  {f:0,t:'Correio trocado',tipo:'conta',k:'carta',n:1,onde:[20,16.8],lugar:'no caminho da praça',ic:'carta',
-  pede:['Oi! Você é a moça da casinha branca? Eu moro aqui perto.','Acho que o carteiro trocou tudo. Uma carta minha foi parar na sua caixa de correio.'],
+  pede:['Ei, moça da farmácia! Então é você na casinha branca? Eu moro aqui perto.','Acho que o carteiro trocou tudo. Uma carta minha foi parar na sua caixa de correio.'],
   dica:'Pegue a carta na caixa de correio, ao lado da sua casa, e traga de volta.',
   fim:['É esta mesmo! E você nem abriu para espiar?','Gostei de você. Acho que vamos ser bons vizinhos.']},
  {f:0,t:'Mão na massa',tipo:'conta',k:'derruba',n:3,segue:1,onde:[22,17.2],lugar:'no caminho da praça',ic:'machado',
