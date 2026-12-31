@@ -424,7 +424,7 @@ const temMusgo=i=>OBJ[i]?.m&&!(S.musgo[i]>S.dia)&&sit(i)!=='toco';
 const atualiza=i=>{const o=ob(i);solido[i]=fixo[i]&&tipo[i]!==5||!!S.pos[i]||!!o&&!COLETA[o.k].solto};
 function refazMundo(){for(const k in S.mundo)if(S.mundo[k].d<=S.dia)delete S.mundo[k];for(const k in S.musgo)if(S.musgo[k]<=S.dia)delete S.musgo[k];if(S.ponte&&tipo[I(PQ.x0,31)]!==5){abrePonte(PQ);blocos.clear()}for(const k in S.pos)if(fixo[k]){mais(S.pos[k]);delete S.pos[k]}for(const k in S.hor){const[a,b]=k.split(',').map(Number);if(fixo[I(a,b)])delete S.hor[k]}for(let i=0;i<W*H;i++)atualiza(i);if(!livre(S.x,S.y)){S.x=12.5*T;S.y=16.7*T}}
 const mais=(k,n=1)=>{S.bag[k]=(S.bag[k]||0)+n;if(S.bag[k]<=0)delete S.bag[k]};
-function conchasDoDia(){S.conchas=[];const v=praia.filter(p=>p[0]<47&&p[1]<42);for(let i=0;i<34;i++)S.conchas.push(pick(i<7?v:praia))}
+function conchasDoDia(){S.conchas=[];const L=praia.filter(p=>[PRAIA.onde,...MIS.map(q=>q.onde)].every(([x,y])=>Math.hypot(p[0]+.5-x,p[1]+.6-y)>2)),v=L.filter(p=>p[0]<47&&p[1]<42);for(let i=0;i<34;i++)S.conchas.push(pick(i<7?v:L))} // longe de onde ele espera, para não atrapalhar a conversa
 
 const P={dir:0,flip:false,fr:0,anda:0,dx:0,dy:1};
 const MOR=[
@@ -804,7 +804,7 @@ const aravel=(x,y)=>dentro(x,y)&&tipo[I(x,y)]===2&&!solido[I(x,y)]&&!ob(I(x,y))&
 const FER=['enxada','regador','semente','vara','bolsa'];
 function acao(){
   if(S.vis==='farm')return acaoFarm();
-  const g=S.conchas.findIndex(c=>perto(c[0]*T+8,c[1]*T+10,16));if(g>=0)return['Pegar concha',async()=>{S.conchas.splice(g,1);mais('concha');S.mao='concha';soma('concha');toca(78,81);if(quer('concha'))aviso(`Conchas: ${feito('concha')} de ${mis().n}`);await depois()}];
+  const g=S.conchas.findIndex(c=>perto(c[0]*T+8,c[1]*T+10,16));if(g>=0&&!(!segue()&&!vaga&&perto(parN.x,parN.y,14)))return['Pegar concha',async()=>{S.conchas.splice(g,1);mais('concha');S.mao='concha';soma('concha');toca(78,81);if(quer('concha'))aviso(`Conchas: ${feito('concha')} de ${mis().n}`);await depois()}];
   for(const m of[...MOR,...(segue()||vaga?[]:[parN])])if(perto(m.x,m.y,21))return[`Falar com ${m.n}`,()=>conversar(m)];
   for(const k in CAES){const c=CAES[k];if(!cs(c).seg&&!bolinha&&perto(c.x,c.y,17))return perdida(c)?['Abraçar a Luna'.replace('Luna',c.n),async()=>{c.sent=9;coracoes(c.x,c.y-20);late(c);soma('luna');cs(c).seg=true;await depois()}]:[`Cuidar: ${c.n}`,()=>cuidar(c)]}
   if(perto(16.5*T,15.9*T,20))return quer('carta')&&!feito('carta')?['Pegar a carta',()=>{soma('carta');toca(74,78);aviso(`A carta é de ${parN.n}. Hora de devolver.`)}]:S.cor.length?['Abrir correio',async()=>{const c=S.cor.shift();await papel(`De: ${c.de}`,`${c.t}\n\nJunto veio: ${ITENS[c.k].n.toLowerCase()} (${c.n}) e ${c.m} moedas.`,'Guardar');mais(c.k,c.n);S.moedas+=c.m}]:['Ver correio',()=>aviso('Nada no correio hoje.')];
@@ -995,5 +995,5 @@ $('bcont').onclick=()=>entrar(salvo);
 $('bnovo').onclick=async()=>{const o=salvo?await falar(null,'Começar de novo apaga o jogo salvo.',['Cancelar','Apagar e começar','Apagar e pular a farmácia']):1;if(o<1)return;entrar(novo(),true,o===2)};
 addEventListener('pagehide',()=>{recolhe();salvar()});document.addEventListener('visibilitychange',()=>{if(document.hidden){salvar();A?.suspend?.()}else if(rodando)A?.resume?.()});
 mede();pintaChao(0);Promise.all([[folhaEla,'ela'],[folhaPar,'par'],[folhaMao,'ela-mao'],[folhaJal,'ela-jaleco'],[folhaJalM,'ela-jaleco-mao']].map(([i,n])=>new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=`sprites/${n}.png`}))).then(()=>{fatiaEla();requestAnimationFrame(quadro)});
-window.ilha={entrar,novo,turno:()=>turno,CHEFE,OBJ,ob,sit,I,W,H,PQ,tipo,solido,quedas:()=>quedas,golpe:()=>golpe,blocos,pintaBloco,bio,get S(){return S},parN,posiciona,vaga:()=>vaga,P,acao,agir,dormir,CAES,naCasa,fixo,MOR,alcance,I,ocupado:()=>ocupado};
+window.ilha={conchasDoDia,entrar,novo,turno:()=>turno,CHEFE,OBJ,ob,sit,I,W,H,PQ,tipo,solido,quedas:()=>quedas,golpe:()=>golpe,blocos,pintaBloco,bio,get S(){return S},parN,posiciona,vaga:()=>vaga,P,acao,agir,dormir,CAES,naCasa,fixo,MOR,alcance,I,ocupado:()=>ocupado};
 }
