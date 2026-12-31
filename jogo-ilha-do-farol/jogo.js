@@ -786,6 +786,8 @@ let c2,esc_=3,vw,vh,cam={x:0,y:0},luz;const cxt=()=>tela.getContext('2d');
 function mede(){const w=innerWidth||360,h=innerHeight||640;esc_=Math.max(2,Math.floor(Math.min(w/300,h/190)));vw=Math.ceil(w/esc_);vh=Math.ceil(h/esc_);tela.width=vw;tela.height=vh;tela.style.width=vw*esc_+'px';tela.style.height=vh*esc_+'px';c2=cxt();c2.imageSmoothingEnabled=false;luz=cv(vw,vh)}
 addEventListener('resize',mede);
 const livre=(x,y)=>{for(const[a,b]of[[-4,-4],[4,-4],[-4,1],[4,1]]){const i=Math.floor((x+a)/T),j=Math.floor((y+b)/T);if(!dentro(i,j)||solido[I(i,j)])return false}return true};
+// ninguém fica preso: quem estiver dentro de algo sólido vai para o ponto livre mais próximo (personagens se atravessam)
+function desprende(m){if(m.x<0||livre(m.x,m.y))return;let d=1e9,q=null;const X=Math.floor(m.x/T),Y=Math.floor(m.y/T);for(let r=1;r<9&&!q;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const x=(X+a+.5)*T,y=(Y+b+.6)*T,e=Math.hypot(x-m.x,y-m.y);if(e<d&&livre(x,y)){d=e;q=[x,y]}}if(q){m.x=q[0];m.y=q[1]}}
 function vagueia(m,dt,raio,v){m.esp-=dt;if(m.esp<0){if(m.vx||m.vy||Math.random()<.4){m.vx=m.vy=0;m.esp=1.5+Math.random()*3}else{const d=pick([[1,0],[-1,0],[0,1],[0,-1]]);m.vx=d[0]*v;m.vy=d[1]*v;m.esp=.5+Math.random()}}
   if(m.vx||m.vy){const x=m.x+m.vx*dt,y=m.y+m.vy*dt;if(livre(x,y)&&Math.hypot(x-m.hx,y-m.hy)<raio){m.x=x;m.y=y;m.anda+=dt*7;m.dir=m.vx?2:m.vy>0?0:1;if(m.vx)m.flip=m.vx<0}else m.vx=m.vy=0}
   m.fr=m.vx||m.vy?m===parN?1+(m.anda|0)%4:[0,1,0,2][(m.anda|0)%4]:0}
@@ -794,6 +796,7 @@ function passoJogo(dt){
   if(!ocupado){let a=(teclas.has('d')?1:0)-(teclas.has('e')?1:0),b=(teclas.has('b')?1:0)-(teclas.has('c')?1:0);if(a&&b){a*=.707;b*=.707}if(joy){a=joy.dx;b=joy.dy}
     if(a||b){pose=null;parada=0;vira(a,b);const v=(fase()>=2?104:88)*dt;if(livre(S.x+a*v,S.y))S.x+=a*v;if(livre(S.x,S.y+b*v))S.y+=b*v;P.anda+=dt*9*Math.min(1,Math.hypot(a,b)+.2);P.fr=1+(P.anda|0)%4}else{P.fr=0;parada+=dt;if(!pose&&S.en<12)fazPose('cansada',.5);else if(!pose&&!naMao()&&parada>9){fazPose('danca',4);parada=0}}
     S.t+=dt/34; // um dia dura uns dez minutos
+    desprende(S);for(const m of MOR)desprende(m);if(!segue())desprende(parN);for(const k in CAES)if(!S.caes[k].seg&&!bolinha)desprende(CAES[k]);
     recolheMor();for(const m of MOR)vagueia(m,dt,30,20);if(segue())acompanha(dt);else vagueia(parN,dt,14,16);if(vaga)passoVaga(dt);passoCaes(dt);
     if(S.t>=24){S.t=23.99;ocupado++;dormir(true).finally(()=>{ocupado--;hud()})}
     passoNatureza(dt);if(!naCasa())passoBichos(dt);hh+=dt;if(hh>.4){hh=0;hud()}ts+=dt;if(ts>8){ts=0;salvar()}}
