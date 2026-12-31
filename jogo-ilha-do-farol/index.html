@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ilha do Farol</title>
-<meta name="claude:search" content="Jogo de fazenda em pixel art numa ilha brasileira. Uma farmacêutica é contratada pela farmácia da ilha, atende no balcão e depois cuida do próprio sítio: planta, rega, pesca, junta conchas, corta árvores, quebra pedras, colhe frutas e musgo, fabrica móveis e ferramentas, ajuda os moradores a reerguer a vila, prepara remédios e atende os vizinhos, cuida de dois cachorros, decora a casa, dá presentes, e vive quinze missões em cinco fases em que dois amigos se aproximam até ficarem juntos, reacendendo um farol. Visto de cima, com dia e noite, chuva e estações. Joga no celular ou no computador. Farming game, cozy game, simulador de fazenda.">
+<meta name="claude:search" content="Jogo de fazenda em pixel art numa ilha brasileira. Uma farmacêutica é contratada pela farmácia da ilha, atende no balcão e depois cuida do próprio sítio: planta, rega, pesca, junta conchas, corta árvores, quebra pedras, colhe frutas e musgo, fabrica móveis e ferramentas, ajuda os moradores a reerguer a vila, prepara remédios e atende os vizinhos, cuida de dois cachorros, decora a casa, dá presentes, e vive uma história de amor em cenas animadas: o encontro na farmácia, um dia de praia, um pedido de namoro com flores, uma noite de estrelas e um pedido de casamento no farol. Visto de cima, com dia e noite, chuva e estações. Joga no celular ou no computador. Farming game, cozy game, simulador de fazenda.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap">
 <style>
@@ -69,6 +69,9 @@ button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
 @media(max-width:520px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}.placa b{font-size:19px}#pista{max-width:62vw}.dlg{grid-template-columns:60px minmax(0,1fr)}.dlg canvas{width:60px;height:60px}}
 #ganhos{margin-top:8px;color:var(--papel);font-size:16px}#ganhos div{display:flex;align-items:center;gap:6px;background:var(--fundo);width:fit-content;border-radius:8px;padding:2px 10px 2px 4px;margin-bottom:4px}#ganhos img{width:24px;height:24px;object-fit:contain;image-rendering:pixelated}
 .item img,.grade img{object-fit:contain}.mapa{width:min(760px,100%)}.mapa p{margin:10px 0;font-size:16px}.mp{position:relative;border-radius:8px;overflow:hidden}.mp canvas{width:100%;display:block}.mp span{position:absolute;transform:translate(-50%,-50%);color:#fff;font-size:15px;white-space:nowrap;text-shadow:0 2px 0 #0d2a3a,1px 0 0 #0d2a3a,-1px 0 0 #0d2a3a,0 -1px 0 #0d2a3a}.mp i{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;border:3px solid #fff;background:var(--coral)}.mp i.par{background:var(--sol);border-color:var(--fundo)}
+.foto.larga{cursor:zoom-in}#zoom{position:fixed;inset:0;z-index:7;overflow:auto;background:#0d1530;cursor:zoom-out}#zoom img{display:block;height:100%;min-width:100%;object-fit:contain;max-width:none}
+#nomeEstrela{position:fixed;z-index:4;color:#ffd98a;font-size:30px;line-height:1;text-shadow:0 2px 0 #0a1030;pointer-events:none}
+#mem{position:fixed;inset:0;z-index:4;background:#0d1530;opacity:0;transition:opacity .6s;display:flex;align-items:center;justify-content:center;padding:20px}#mem figure{margin:0;text-align:center;opacity:0;transition:opacity .6s}#mem img{max-width:min(86vw,760px);max-height:62vh;border-radius:10px;border:6px solid #fffaf0}#mem img.pix{width:140px;image-rendering:pixelated;background:#8fd0c8;padding:18px}#mem figcaption{color:var(--papel);font-size:24px;margin-top:18px}
 .pular{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:5;opacity:.85}
 .falta{opacity:.38}.cora{display:flex;gap:4px;margin:4px 0 6px}.cora img{width:22px;height:22px;object-fit:contain;image-rendering:pixelated}.cora .vz{filter:grayscale(1) brightness(1.5);opacity:.45}
 .nec{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center;font-size:16px;line-height:1.35}.nec i{height:10px;background:#eedcb8;border-radius:5px;overflow:hidden}.nec b{display:block;height:100%;background:#3f8a57}
@@ -94,6 +97,7 @@ h3{margin:12px 0 0;font-size:18px;font-weight:600}
 </div>
 <div id="noite"></div>
 <div id="titulo"><div><h1>Ilha do Farol</h1><p id="dedica"></p></div><div class="botoes"><button class="bt" id="bcont" hidden>Continuar</button><button class="bt" id="bnovo">Começar</button></div></div>
+<div id="nomeEstrela" hidden></div>
 <div id="aviso" role="status" hidden></div>
 <div id="veu" hidden></div>
 
@@ -132,11 +136,20 @@ const CONFIG = {
     ['Quando eu contava tudo para você','Texto de exemplo.\n\nAqui entra por que ela virou sua melhor amiga.'],
     ['Quando eu percebi','Texto de exemplo.\n\nAqui entra como você descobriu que era amor.']
   ],
+  // false: a história em 4 momentos e o casamento (momentos.js). true: as 15 missões (historia.js)
+  completa: false,
+  // Lembrança do pedido de namoro, no fim da cena das flores
+  namoro: ['O pedido de namoro','Texto de exemplo.\n\nAqui entra o dia do pedido.'],
+  // Noite das estrelas: o nome que aparece ao lado da estrela e a lembrança daquela noite
+  estrela: { nome:'Flor', oficial:'Arcturus', quando:'A noite em que eu te pedi em namoro', lembranca:['A sua estrela','Texto de exemplo.\n\nAqui entra o céu daquela noite.'] },
+  // Cena final: o pedido de casamento
   final: {
-    falas: ['A gente começou por causa de uma carta trocada.','Virou café, pescaria, dança. Virou saudade quando você ia dormir.','Eu gosto de você. Faz tempo.'],
-    pergunta: 'Você quer ficar comigo?',
-    respostas: ['Quero!','Achei que você nunca ia perguntar'],
-    titulo: 'Para você',
+    falas: ['Eu achava que gostava desta ilha. Aí você chegou, e eu entendi que faltava você nela.','Eu quero acordar cedo do seu lado. Ou tarde. Quero os dias bons e os outros também.','Então eu vou perguntar uma vez só, com o farol de testemunha.'],
+    pergunta: 'Casa comigo?',
+    respostas: ['Sim!','Mil vezes sim!'],
+    promessa: 'E fica comigo para sempre?',
+    respostas2: ['Para sempre'],
+    titulo: 'Para sempre',
     texto: 'Texto de exemplo.\n\nAqui entra a mensagem final, a mais importante do jogo.',
     depois: ['Que bom ver a ilha acesa de novo.','Fica mais um pouco comigo olhando o mar?','O farol é bonito. Mas eu estava olhando para você.']
   }
@@ -147,6 +160,7 @@ const CONFIG = {
 <script src="remedios.js"></script>
 <script src="farmacia.js"></script>
 <script src="praia.js"></script>
+<script src="momentos.js"></script>
 <script src="vila.js"></script>
 <script src="casas.js"></script>
 <script src="historia.js"></script>
