@@ -3,7 +3,7 @@
 // tipo: leva (entregar itens) | conta (fazer algo n vezes) | recado (falar com outro morador)
 const VILA={
  zuleica:{dia:1,obra:'Feira coberta',bonus:'As sementes ficam 25% mais baratas.',q:[
-  {t:'Prateleira vazia',leva:{amora:4,florzinha:3},pede:'Tem mais poeira que produto nesta venda. Me traz amoras e flores para alegrar o balcão?',fim:'Já entrou freguês só para olhar! Obrigada, viu?'},
+  {t:'As primeiras sementes',sem:{morango:6,camomila:3,hortela:3},leva:{amora:4,florzinha:3},pede:'Quer plantar, é? Semente eu tenho. O que me falta é cor nesta venda! Me traz amoras e flores do campo, e as sementes são suas.',fim:'Já entrou freguês só para olhar! Toma: morango, camomila e hortelã. Trato é trato.'},
   {t:'O caderno de fiado',recado:'tonico',pede:'O Tonico comprou anzol fiado há seis anos. Leva este caderno para ele, com carinho e firmeza.',la:'Seis anos? Eu jurava que eram cinco. Diz para ela que eu pago em peixe.',fim:''},
   {t:'A feira volta',leva:{madeira:25,fibra:10},pede:'Aqui do lado tinha uma feira coberta. O vento levou o telhado, e a gente foi deixando. Me ajuda a levantar de novo?',fim:'Olha as cores disso! Agora a vila tem onde se encontrar.'}]},
  tonico:{dia:1,obra:'Barco Teimoso',bonus:'Ficou mais fácil fisgar: a faixa da pesca aumentou.',q:[

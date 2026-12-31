@@ -14,7 +14,7 @@ const MIS=[
   dica:'Pegue a carta na caixa de correio, ao lado da sua casa, e traga de volta.',
   fim:['É esta mesmo! E você nem abriu para espiar?','Gostei de você. Acho que vamos ser bons vizinhos.']},
  {f:0,t:'Mão na massa',tipo:'conta',k:'derruba',n:3,segue:1,onde:[22,17.2],lugar:'no caminho da praça',ic:'machado',
-  pede:['Sua casa fica no meio do mato, hein? Quer ajuda para abrir espaço?','Eu te mostro. É só chegar perto da árvore e segurar o botão. Eu fico torcendo.'],
+  pede:['A horta já está bonita. Agora quero ver você com o machado!','É só chegar perto da árvore e segurar o botão. Eu fico torcendo.'],
   dica:'Derrubem 3 árvores juntos. Chegue perto e segure E, ou o botão redondo.',
   fim:['Três! E nenhuma caiu em cima de mim!','Guarda a madeira. Na oficina, ao lado da sua casa, ela vira um monte de coisa.']},
  {f:0,t:'Café para dois',tipo:'entrega',leva:{morango:2},onde:[31,23],lugar:'na praça',ic:'caneca',
