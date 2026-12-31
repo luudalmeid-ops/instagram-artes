@@ -51,11 +51,13 @@ function gente(o,dir,fr){return spr(28,38,q=>{ // moradores: mesma proporção d
   if(o.chapeu){r(o.chapeu,1,4,20,2);r(o.chapeu,5,-1,12,5);r(tom(o.chapeu,.35),6,-1,6,1);r(tom(o.chapeu,-.35),5,3,12,1)}
 },'#2e1a1f')}
 const folha=o=>({o,q:[0,1,2].map(d=>[0,1,2].map(f=>gente(o,d,f)))});
-const PAR=folha(CONFIG.par);
+const PAR={q:[]},POSEP={},folhaPar=new Image();
 // protagonista: sprites/ela.png. Células de 36x38; linhas: baixo, cima, direita, esquerda, poses
 const ELA={q:[]},POSE={},folhaEla=new Image();
-function fatiaEla(){const f=(i,j)=>{const c=cv(36,38);c.getContext('2d').drawImage(folhaEla,-i*36,-j*38);return c};
-  ELA.q=[0,1,2,3].map(j=>[0,1,2,3,4].map(i=>f(i,j)));['pulo','feliz','triste','aceno','cansada','danca','dorme'].forEach((k,n)=>POSE[k]=f(n%5,4+(n/5|0)))}
+const fatia=(im,o,po)=>{const f=(i,j)=>{const c=cv(36,38);c.getContext('2d').drawImage(im,-i*36,-j*38);return c};
+  o.q=[0,1,2,3].map(j=>[0,1,2,3,4].map(i=>f(i,j)));['pulo','feliz','triste','aceno','cansada','danca','dorme'].forEach((k,n)=>po[k]=f(n%5,4+(n/5|0)))};
+function fatiaEla(){fatia(folhaEla,ELA,POSE);fatia(folhaPar,PAR,POSEP)}
+const posePar=(k,s=1.6)=>{parN.po={k,ate:performance.now()+s*1000}};
 let pose=null,parada=0;const fazPose=(k,s=1.4)=>{pose={k,ate:performance.now()+s*1000}};
 const caoF=[0,1,2].map(f=>spr(36,30,q=>{const c='#3d3744',h='#5b5464',d='#2a2530',m='#c07a40',a=f===1?1:0; // Frederico, doberman
   const y=f===2?3:0;
@@ -400,7 +402,7 @@ let trilha=[];const segue=()=>S.on&&!S.fim&&!!mis().segue;
 function comecaTrilha(){trilha=[];const n=Math.max(1,Math.round(Math.hypot(S.x-parN.x,S.y-parN.y)/3));for(let i=0;i<=n;i++)trilha.push([parN.x+(S.x-parN.x)*i/n,parN.y+(S.y-parN.y)*i/n])}
 function acompanha(dt){const u=trilha[trilha.length-1];if(!u||Math.hypot(S.x-u[0],S.y-u[1])>=3)trilha.push([S.x,S.y]);const d=[13,11,9,8,7][fase()];
   if(trilha.length>d){const p=trilha[trilha.length-1-d];trilha=trilha.slice(-d-1);const a=p[0]-parN.x,b=p[1]-parN.y;if(a||b){if(Math.abs(a)>Math.abs(b)){parN.dir=2;parN.flip=a<0}else parN.dir=b>0?0:1}parN.x=p[0];parN.y=p[1];parN.anda+=dt*9;parN.ate=.12}
-  parN.ate-=dt;parN.fr=parN.ate>0?[0,1,0,2][(parN.anda|0)%4]:0}
+  parN.ate-=dt;parN.fr=parN.ate>0?1+(parN.anda|0)%4:0}
 function posiciona(){const casa_=[15.5,16.8],o=S.fim?casa_:S.on||libera()?mis().onde:[[20,16.8],[31,23],[29,30.6],[20.4,12.4]][S.dia%4];Object.assign(parN,{hx:o[0]*T,hy:o[1]*T,vx:0,vy:0,fr:0,dir:0});
   if(segue()){parN.x=S.x+14;parN.y=S.y;comecaTrilha()}else{parN.x=parN.hx;parN.y=parN.hy}
   poeCaes()}
@@ -460,7 +462,7 @@ async function comPar(){olha(parN);
     if(q.tipo!=='danca'&&q.tipo!=='final'||(q.noite||q.tipo==='final')&&!noite())return}
   if(pronto(q))return concluir();
   if(q.tipo==='danca'){if(q.noite&&!noite())return void await falar(parN,'Ainda está claro. Volta depois das 18h30?');if(await falar(parN,'Vamos dançar?',['Vamos!','Daqui a pouco'])!==0)return;
-    if(await dancar(q))return concluir();fazPose('triste',2);return void await falar(parN,'Nós dois nos embolamos! Respira e vamos de novo.')}
+    if(await dancar(q))return concluir();fazPose('triste',2);posePar('triste',2.4);return void await falar(parN,'Nós dois nos embolamos! Respira e vamos de novo.')}
   if(q.tipo==='hora'){if(S.t>=q.de&&S.t<=q.ate){fazPose('danca',.1);return concluir()}return void await falar(parN,S.t<q.de?'Ainda é cedo. Me encontra aqui a partir das 17h?':'O sol já foi. Amanhã ele volta, e eu também.')}
   if(q.tipo==='vaga'){if(!noite())return void await falar(parN,'Eles só acendem depois das 18h30. Volta de noite?');if(S.t>23)return void await falar(parN,'Está tarde. Amanhã, um pouco mais cedo?');if(await falar(parN,'Olha quantos! Consegue juntar?',['Consigo!','Espera'])===0)soltaVaga(q);return}
   if(q.tipo==='final')return noite()?final():void await falar(parN,'Espera escurecer comigo?');
@@ -521,7 +523,7 @@ async function pescar(){if(S.en<5)return aviso('Sem energia. Coma algo ou durma.
     const q=(t)=>{if(!vivo)return;a=(a+dir*vel*Math.min(.05,(t-ult)/1000)+6.2832)%6.2832;ult=t;x.clearRect(0,0,50,50);
       for(let i=0;i<120;i++){const g=i/120*6.2832,d=Math.abs(((g-z)%6.2832+9.4248)%6.2832-3.1416);x.fillStyle=d<larg/2?'#ffc857':'#2d7f93';for(let r=17;r<22;r++)x.fillRect(Math.round(25+Math.cos(g)*r),Math.round(25+Math.sin(g)*r),1,1)}
       x.fillStyle='#f0644b';x.fillRect(Math.round(23+Math.cos(a)*19),Math.round(23+Math.sin(a)*19),5,5);x.drawImage(icones.sardinha,16,18);requestAnimationFrame(q)};requestAnimationFrame(q);$('px').focus()});
-  boia=null;if(!ok){fazPose('triste',2);return aviso('Escapou. Tente de novo!')}fazPose('pulo',1.2);mais(k);toca(74,78,81);aviso(`Você pescou: ${ITENS[k].n}!`);soma('pesca');soma(k);await espera(900);await depois()}
+  boia=null;if(!ok){fazPose('triste',2);return aviso('Escapou. Tente de novo!')}fazPose('pulo',1.2);if(segue())posePar('pulo',1.2);mais(k);toca(74,78,81);aviso(`Você pescou: ${ITENS[k].n}!`);soma('pesca');soma(k);await espera(900);await depois()}
 
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 async function dormir(forcado){vaga=null;recolhe();segura=false;dano={};fazPose('dorme',1.3);await espera(700);$('noite').style.opacity=1;await espera(600);
@@ -580,7 +582,7 @@ async function presentePar(){if(S.dei===S.dia)return void await falar(parN,'Voc�
   mais(k,-1);S.dei=S.dia;const ruim=['fibra','pedra','racao','galho'].includes(k),ama=CONFIG.par.ama.includes(k),n=ama?50:ruim?6:ITENS[k].v>=20||ITENS[k].come||k==='florzinha'||k==='concha'?30:16;fazPose('feliz');if(!ruim)coracoes(parN.x,parN.y-34);toca(71,74,78);
   await falar(parN,ama?`${ITENS[k].n}! Como você sabia? É o meu favorito.`:ruim?`${ITENS[k].n}? Olha, eu vou achar um uso para isso. Valeu, de verdade.`:`${ITENS[k].n}! Adorei. Você lembrou de mim.`);await ganhaAf(n)}
 async function ganhaAf(n){const antes=libera();S.af+=n;aviso(`Afinidade com ${parN.n}: +${n}`);if(!antes&&libera()&&!S.on){await falar(parN,`Ei, tive uma ideia. Me encontra ${mis().lugar}?`);S.rastro='par';await cortina(posiciona);salvar()}}
-async function conversar(m){olha(m);fazPose('aceno',1);if(m===parN)return comPar();
+async function conversar(m){olha(m);fazPose('aceno',1);if(m===parN){posePar('aceno',1.2);return comPar()}
   const v=vAtual(m.id),rec=Object.keys(S.vq).find(k=>S.vq[k].on&&vAtual(k)?.recado===m.id),rot_=rec?'Entregar recado':v?(S.vq[m.id]?.on?(vPronto(m.id)?'Concluir missão':'Sobre a missão'):`Missão: ${v.t}`):null;
   const doe=casoDe(m.id),ops=[...(doe?['Atender']:[]),...(rot_?[rot_]:[]),'Conversar',...(m.id==='zuleica'?['Comprar','Vender']:[]),'Pedido do dia','Dar presente','Tchau'];
   const o=ops[await falar(m,doe?'Ai, que bom que é você. Não estou muito bem hoje.':S.chuva?'Eita, que chuva! Pelo menos a horta agradece.':noite()?'Boa noite! Olha que céu.':'Oi! Tudo bem por aí?',ops)];
@@ -601,7 +603,7 @@ async function final(){$('noite').style.opacity=1;await espera(550);S.fim=true;s
   cena={x:43.5*T,y:11.3*T};S.x=42.6*T;S.y=15.2*T;P.dir=2;P.flip=false;P.fr=0;
   Object.assign(parN,{x:47.6*T,y:15.2*T,dir:2,flip:true,hx:15.5*T,hy:16.8*T});
   await espera(1200);feixe=performance.now();toca(62,66,69,74,78,81);await espera(1800);
-  for(let i=0;i<40;i++){parN.x-=1.45;parN.anda+=.3;parN.fr=[0,1,0,2][(parN.anda|0)%4];await espera(35)}parN.fr=0;coracoes((S.x+parN.x)/2,S.y-36);fazPose('feliz',2.5);
+  for(let i=0;i<40;i++){parN.x-=1.45;parN.anda+=.3;parN.fr=1+(parN.anda|0)%4;await espera(35)}parN.fr=0;coracoes((S.x+parN.x)/2,S.y-36);fazPose('feliz',2.5);
   for(const f of CONFIG.final.falas)await falar(parN,f);
   await falar(parN,CONFIG.final.pergunta,CONFIG.final.respostas);parN.x=S.x+15;coracoes((S.x+parN.x)/2,S.y-36);
   for(let i=0;i<5;i++)setTimeout(()=>fogos(43.5*T+(Math.random()-.5)*170,4*T+Math.random()*50),i*450);fazPose('danca',3);await espera(2800);
@@ -743,7 +745,7 @@ function vira(a,b){if(Math.abs(a)>Math.abs(b)){P.dir=2;P.flip=a<0;P.dx=Math.sign
 
 /* ---------- partículas ---------- */
 let parts=[];const add=(x,y,vx,vy,v,c,k)=>parts.push({x,y,vx,vy,v,c,k});
-const coracoes=(x,y)=>{for(let i=0;i<6;i++)add(x+(Math.random()-.5)*16,y,(Math.random()-.5)*10,-14-Math.random()*12,1.4,'#f0647b','h')};
+const coracoes=(x,y)=>{if(Math.abs(x-parN.x)<14&&Math.abs(y+35-parN.y)<14)posePar('feliz');for(let i=0;i<6;i++)add(x+(Math.random()-.5)*16,y,(Math.random()-.5)*10,-14-Math.random()*12,1.4,'#f0647b','h')};
 const poeira=(x,y,c)=>{for(let i=0;i<9;i++)add(x,y,(Math.random()-.5)*46,-Math.random()*40,.45,c)};
 const brilho=(x,y)=>{for(let i=0;i<9;i++)add(x,y,(Math.random()-.5)*50,-10-Math.random()*36,.7,'#ffe694')};
 const fogos=(x,y)=>{const c=pick(['#ffc857','#f0647b','#8fd0c8','#ffc4d4']);for(let i=0;i<34;i++){const a=i/34*6.28,v=22+Math.random()*28;add(x,y,Math.cos(a)*v,Math.sin(a)*v,1.5,c,'f')}toca(83,86)};
@@ -755,7 +757,7 @@ addEventListener('resize',mede);
 const livre=(x,y)=>{for(const[a,b]of[[-4,-4],[4,-4],[-4,1],[4,1]]){const i=Math.floor((x+a)/T),j=Math.floor((y+b)/T);if(!dentro(i,j)||solido[I(i,j)])return false}return true};
 function vagueia(m,dt,raio,v){m.esp-=dt;if(m.esp<0){if(m.vx||m.vy||Math.random()<.4){m.vx=m.vy=0;m.esp=1.5+Math.random()*3}else{const d=pick([[1,0],[-1,0],[0,1],[0,-1]]);m.vx=d[0]*v;m.vy=d[1]*v;m.esp=.5+Math.random()}}
   if(m.vx||m.vy){const x=m.x+m.vx*dt,y=m.y+m.vy*dt;if(livre(x,y)&&Math.hypot(x-m.hx,y-m.hy)<raio){m.x=x;m.y=y;m.anda+=dt*7;m.dir=m.vx?2:m.vy>0?0:1;if(m.vx)m.flip=m.vx<0}else m.vx=m.vy=0}
-  m.fr=m.vx||m.vy?[0,1,0,2][(m.anda|0)%4]:0}
+  m.fr=m.vx||m.vy?m===parN?1+(m.anda|0)%4:[0,1,0,2][(m.anda|0)%4]:0}
 let ult=0,ts=0,hh=0,pfx=0;
 function passoJogo(dt){
   if(!ocupado){let a=(teclas.has('d')?1:0)-(teclas.has('e')?1:0),b=(teclas.has('b')?1:0)-(teclas.has('c')?1:0);if(a&&b){a*=.707;b*=.707}if(joy){a=joy.dx;b=joy.dy}
@@ -794,9 +796,9 @@ function desenha(t,dt){const x=c2,hora=rodando?S.t:18.35+Math.sin(t/9000)*.15;
   for(const c of S.conchas)E.push({y:c[1]*T+12,im:conchaS,x:c[0]*T+2,ty:c[1]*T+3,s:0,a:1,cx:0});
   const pes=(m,f,dir,fl,fr)=>E.push({y:m.y,im:f.q[dir][fr],x:Math.round(m.x-f.q[dir][fr].width/2),ty:Math.round(m.y)-f.q[dir][fr].height+3,s:8,cx:Math.round(m.x),fl,a:1});
   if(pose&&performance.now()>pose.ate)pose=null;
-  const elaEm=(m,k)=>E.push({y:m.y,im:POSE[k],x:Math.round(m.x)-18,ty:Math.round(m.y)-35-(k==='pulo'&&!calmo?Math.abs(Math.sin(t/140))*7|0:0),s:k==='dorme'?0:8,cx:Math.round(m.x),fl:k==='danca'&&!calmo&&(t/380|0)%2===1,a:1});
+  const elaEm=(m,k,po=POSE)=>E.push({y:m.y,im:po[k],x:Math.round(m.x)-18,ty:Math.round(m.y)-35-(k==='pulo'&&!calmo?Math.abs(Math.sin(t/140))*7|0:0),s:k==='dorme'?0:8,cx:Math.round(m.x),fl:k==='danca'&&!calmo&&(t/380|0)%2===1,a:1});
   if(!rodando)elaEm({x:41.2*T,y:16.2*T},'aceno');
-  else{if(pose)elaEm(S,pose.k);else pes(S,ELA,P.dir===2&&P.flip?3:P.dir,false,P.fr);if(pose?.k==='danca'&&!calmo&&Math.random()<dt*2.5)add(S.x+(Math.random()-.5)*22,S.y-32,4,-12,1.2,'#b06ad0','n');{const n=E.length;pes(parN,PAR,parN.dir,parN.dir===2&&parN.flip,parN.fr);if(parN.pula&&!calmo)E[n].ty-=Math.abs(Math.sin(t/190))*4|0}}
+  else{if(pose)elaEm(S,pose.k);else pes(S,ELA,P.dir===2&&P.flip?3:P.dir,false,P.fr);if(pose?.k==='danca'&&!calmo&&Math.random()<dt*2.5)add(S.x+(Math.random()-.5)*22,S.y-32,4,-12,1.2,'#b06ad0','n');{const k=parN.pula?'danca':parN.po&&parN.po.ate>t&&!parN.fr?parN.po.k:null;if(k)elaEm(parN,k,POSEP);else pes(parN,PAR,parN.dir===2&&parN.flip?3:parN.dir,false,parN.fr)}}
   for(const m of MOR)pes(m,m.f,m.dir,m.dir===2&&m.flip,m.fr);
   for(const k in CAES){const c=CAES[k],dorme=S.t<6.3&&naCasa(),f=!rodando?0:c.mv>0?(calmo?0:(t/130|0)%2):c.sent>2||dorme?2:0;if(rodando)E.push({y:c.y,im:c.im[f],x:Math.round(c.x)-18,ty:Math.round(c.y)-28,s:10,cx:Math.round(c.x),fl:c.flip,a:1})}
   E.sort((a,b)=>a.y-b.y);
@@ -844,6 +846,6 @@ const salvo=ler();if(salvo){$('bcont').hidden=false;$('bnovo').textContent='Novo
 $('bcont').onclick=()=>entrar(salvo);
 $('bnovo').onclick=async()=>{if(salvo&&await falar(null,'Começar de novo apaga o jogo salvo.',['Cancelar','Apagar e começar'])!==1)return;entrar(novo(),true)};
 addEventListener('pagehide',()=>{recolhe();salvar()});document.addEventListener('visibilitychange',()=>{if(document.hidden){salvar();A?.suspend?.()}else if(rodando)A?.resume?.()});
-mede();pintaChao(0);folhaEla.onload=()=>{fatiaEla();requestAnimationFrame(quadro)};folhaEla.src='sprites/ela.png';
+mede();pintaChao(0);Promise.all([[folhaEla,'ela'],[folhaPar,'par']].map(([i,n])=>new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=`sprites/${n}.png`}))).then(()=>{fatiaEla();requestAnimationFrame(quadro)});
 window.ilha={OBJ,ob,sit,I,W,H,PQ,tipo,solido,quedas:()=>quedas,golpe:()=>golpe,blocos,pintaBloco,bio,get S(){return S},parN,posiciona,vaga:()=>vaga,P,acao,agir,dormir,CAES,naCasa,fixo,MOR,alcance,I,ocupado:()=>ocupado};
 }
