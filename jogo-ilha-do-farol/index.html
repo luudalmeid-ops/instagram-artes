@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>Ilha do Farol</title>
-<meta name="claude:search" content="Jogo de fazenda em pixel art numa ilha brasileira. A pessoa planta, rega, pesca, junta conchas, faz amizade com moradores e um gato, e encontra oito cartas que reacendem um farol. Visto de cima, com dia e noite, chuva e estações. Joga no celular ou no computador. Farming game, cozy game, simulador de fazenda.">
+<meta name="claude:search" content="Jogo de fazenda em pixel art numa ilha brasileira. A pessoa planta, rega, pesca, junta conchas, e vive quinze missões em cinco fases em que dois amigos se aproximam até ficarem juntos, reacendendo um farol. Visto de cima, com dia e noite, chuva e estações. Joga no celular ou no computador. Farming game, cozy game, simulador de fazenda.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap">
 <style>
+@font-face{font-family:Numeros;src:url(https://fonts.gstatic.com/s/jersey10/v4/GftH7vZKsggXMf9n_J5n_5jh.woff2) format('woff2');unicode-range:U+30-39;size-adjust:125%}
 :root{--mar:#123c4e;--fundo:#0d2a3a;--papel:#fff3dc;--tinta:#2b2540;--coral:#f0644b;--sol:#ffc857;--linha:#d9bf94}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--fundo);color:var(--tinta);color-scheme:light;font:18px/1.4 "Pixelify Sans",ui-monospace,monospace;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:var(--fundo);color:var(--tinta);color-scheme:light;font:18px/1.4 Numeros,"Pixelify Sans",ui-monospace,monospace;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #tela{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;display:block}
 canvas{image-rendering:pixelated}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
@@ -24,7 +25,7 @@ button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
 #dia{font-size:16px;white-space:nowrap}.dir .placa{padding-inline:10px}
 .dir{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .dir .placa{display:flex;align-items:center;gap:6px;min-height:44px}
-#pista{margin-top:8px;max-width:300px;width:fit-content;color:var(--tinta);background:var(--papel);border-radius:8px;padding:5px 12px;font-size:16px;line-height:1.25}#pista:empty{display:none}
+#pista{margin-top:8px;max-width:300px;width:fit-content;color:var(--tinta);background:var(--papel);border-radius:8px;padding:5px 12px;font-size:16px;line-height:1.25}#pista{white-space:pre-line}#pista::first-line{font-weight:600;color:#b03a2c}#pista:empty{display:none}
 .base{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px}
 #energia{width:240px;height:12px;background:var(--fundo);border-radius:6px;padding:3px}
 #energia i{display:block;height:6px;border-radius:3px;background:var(--sol)}
@@ -65,6 +66,11 @@ button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
 .grade button:disabled{opacity:.5;cursor:default}
 .grade img{width:36px;height:36px;display:block;margin:0 auto 4px;image-rendering:pixelated}
 @media(max-width:520px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}.placa b{font-size:19px}#pista{max-width:62vw}.dlg{grid-template-columns:60px minmax(0,1fr)}.dlg canvas{width:60px;height:60px}}
+h3{margin:12px 0 0;font-size:18px;font-weight:600}
+.lemb{text-align:center}.lemb img{width:108px;height:108px;object-fit:contain;image-rendering:pixelated;background:#8fd0c8;border-radius:10px;padding:14px}.lemb img.foto{width:100%;height:auto;max-height:46vh;padding:0;image-rendering:auto;background:none}
+.danca{width:340px;text-align:center}.danca p{margin:0}#dseta{height:96px;margin:8px 0;color:#2d7f93}#dseta svg{height:96px;width:96px}#dseta.certo{color:#3f8a57}#dseta.errou{color:#c9473c}
+#dtempo{height:12px;background:#eedcb8;border-radius:6px;overflow:hidden;margin-bottom:14px}#dtempo i{display:block;height:100%;background:var(--coral)}
+.setas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.setas button{height:64px;background:var(--mar);color:var(--papel);border-radius:10px;touch-action:none}.setas svg{width:36px;height:36px;display:block;margin:auto}
 #noite{position:fixed;inset:0;background:#0d1530;z-index:4;opacity:0;pointer-events:none;transition:opacity .5s}
 </style>
 </head>
@@ -73,7 +79,7 @@ button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
 <div id="hud" hidden>
   <div class="topo"><div class="placa"><div id="dia"></div><b id="hora"></b></div>
   <div class="dir"><div class="placa"><img id="imoeda" alt="Moedas" width="24" height="24"><b id="moedas"></b></div>
-  <button class="placa" id="bcartas" aria-label="Cartas"><img id="icarta" alt="" width="24" height="24"><b id="ncartas"></b></button>
+  <button class="placa" id="bcartas" aria-label="Lembranças"><img id="icarta" alt="" width="24" height="24"><b id="ncartas"></b></button>
   <button class="placa" id="bsom">Som</button></div></div>
   <div id="pista"></div>
   <div class="base"><button id="acao"></button><div id="energia" role="img" aria-label="Energia"><i></i></div><div id="barra"></div></div>
@@ -88,27 +94,44 @@ button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
 const CONFIG = {
   dedicatoria: 'Uma ilha inteira feita para você.',
   ela:  { nome:'Flor' },
-  par:  { nome:'Amor', pele:'#d9a077', cabelo:'#2f2430', estilo:'curto', roupa:'#2d7f93', saia:'#3b3a5a' },
+  par:  { nome:'Sol', pele:'#d9a077', cabelo:'#2f2430', estilo:'curto', roupa:'#2d7f93', saia:'#3b3a5a' },
   gato: { nome:'Pipoca', cor:'#f2a65a' },
-  // Oito memórias, na ordem em que aparecem no jogo.
+  // Recompensa de cada missão, na ordem. Para usar uma foto: ['Título','Texto','fotos/nome.jpg']
+  lembrancas: [
+    ['A carta que quase se perdeu','Texto de exemplo.\n\nAqui entra como vocês se conheceram.'],
+    ['Uma coisa que você me ensinou','Texto de exemplo.\n\nAqui entra algo que ela te ensinou.'],
+    ['Nosso café de sempre','Texto de exemplo.\n\nAqui entra a comida ou bebida que é a cara de vocês.'],
+    ['A piada interna','Texto de exemplo.\n\nAqui entra aquela piada que só vocês entendem.'],
+    ['O presentinho','Texto de exemplo.\n\nAqui entra um objeto pequeno que ela te deu, ou você deu a ela.'],
+    ['O bichinho','Texto de exemplo.\n\nAqui entra um bicho, mascote ou apelido de vocês.'],
+    ['Aquele dia de festa','Texto de exemplo.\n\nAqui entra uma festa ou viagem com amigos.'],
+    ['A nossa música','Texto de exemplo.\n\nAqui entra o nome da música de vocês.'],
+    ['Vencemos juntos','Texto de exemplo.\n\nAqui entra algo difícil que vocês passaram juntos.'],
+    ['O pôr do sol','Texto de exemplo.\n\nAqui entra um lugar que marcou vocês.'],
+    ['As flores','Texto de exemplo.\n\nAqui entra o primeiro presente romântico.'],
+    ['Aquela noite','Texto de exemplo.\n\nAqui entra uma noite que você nunca esqueceu.'],
+    ['A coragem','Texto de exemplo.\n\nAqui entra o momento em que você percebeu que gostava dela.'],
+    ['A última dança','Texto de exemplo.\n\nAqui entra o primeiro beijo, ou o quase.']
+  ],
+  // Carta no fim de cada fase
   cartas: [
-    ['Como tudo começou','Texto de exemplo.\n\nAqui entra a história do dia em que vocês se conheceram.'],
-    ['Nosso primeiro encontro','Texto de exemplo.\n\nAqui entra o que vocês fizeram, comeram e conversaram.'],
-    ['A nossa maior risada','Texto de exemplo.\n\nAqui entra aquela piada que só vocês dois entendem.'],
-    ['Um lugar só nosso','Texto de exemplo.\n\nAqui entra uma viagem, uma rua ou um cantinho de vocês.'],
-    ['Uma mania sua que eu amo','Texto de exemplo.\n\nAqui entra um detalhe que só quem convive percebe.'],
-    ['Quando você cuidou de mim','Texto de exemplo.\n\nAqui entra um dia difícil que ficou mais leve.'],
-    ['O que eu admiro em você','Texto de exemplo.\n\nAqui entra uma conquista dela que te deu orgulho.'],
-    ['O nosso próximo plano','Texto de exemplo.\n\nAqui entra um sonho que vocês ainda vão realizar.']
+    ['Quando éramos só amigos','Texto de exemplo.\n\nAqui entra como era a amizade de vocês no começo.'],
+    ['Quando virou costume','Texto de exemplo.\n\nAqui entra quando vocês começaram a se falar todo dia.'],
+    ['Quando eu contava tudo para você','Texto de exemplo.\n\nAqui entra por que ela virou sua melhor amiga.'],
+    ['Quando eu percebi','Texto de exemplo.\n\nAqui entra como você descobriu que era amor.']
   ],
   final: {
-    falas: ['Você acendeu o farol.','Cada luz dessas é um pedaço da nossa história.','E eu queria ver esta última com você.'],
+    falas: ['A gente começou por causa de uma carta trocada.','Virou café, pescaria, dança. Virou saudade quando você ia dormir.','Eu gosto de você. Faz tempo.'],
+    pergunta: 'Você quer ficar comigo?',
+    respostas: ['Quero!','Achei que você nunca ia perguntar'],
     titulo: 'Para você',
-    texto: 'Texto de exemplo.\n\nAqui entra a mensagem final, a mais importante do jogo.'
+    texto: 'Texto de exemplo.\n\nAqui entra a mensagem final, a mais importante do jogo.',
+    depois: ['Que bom ver a ilha acesa de novo.','Fica mais um pouco comigo olhando o mar?','O farol é bonito. Mas eu estava olhando para você.']
   }
 };
 /* ========================================== */
 </script>
+<script src="historia.js"></script>
 <script src="jogo.js"></script>
 </body>
 </html>

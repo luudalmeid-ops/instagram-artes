@@ -1,0 +1,81 @@
+'use strict';
+// As cinco fases e as quinze missões. As recompensas pessoais ficam em CONFIG, no index.html.
+const FASES=[
+ {n:'Amigos',dif:'fácil',b:'Vocês já se cumprimentam de longe.'},
+ {n:'Bons amigos',dif:'tranquila',b:'Agora vocês se ajudam: toda manhã, até 4 plantas da horta já amanhecem regadas.'},
+ {n:'Melhores amigos',dif:'média',b:'Com boa companhia, o passo fica mais leve: você anda mais rápido.'},
+ {n:'Tem algo no ar',dif:'difícil',b:'Vocês vendem juntos na praça: tudo rende 20% a mais.'},
+ {n:'Quase juntos',dif:'desafio final',b:'Só falta uma coisa. E os dois sabem o que é.'}];
+/* tipo: conta (ação feita n vezes) | entrega (levar itens) | danca | hora | vaga | final
+   onde: lugar em quadros do mapa; segue: os dois andam juntos; prazo: em dias */
+const MIS=[
+ {f:0,t:'Correio trocado',tipo:'conta',k:'carta',n:1,onde:[20,16.8],lugar:'no caminho da praça',ic:'carta',
+  pede:['Oi! Você é a moça da casinha branca? Eu moro aqui perto.','Acho que o carteiro trocou tudo. Uma carta minha foi parar na sua caixa de correio.'],
+  dica:'Pegue a carta na caixa de correio, ao lado da sua casa, e traga de volta.',
+  fim:['É esta mesmo! E você nem abriu para espiar?','Gostei de você. Acho que vamos ser bons vizinhos.']},
+ {f:0,t:'Mão na terra',tipo:'conta',k:'colhe',n:3,onde:[15,17],lugar:'perto da sua horta',ic:'enxada',
+  pede:['Vi que você ganhou uma horta. Sabe plantar?','Eu também não sabia. Aposto que você consegue colher três coisas.'],
+  dica:'Colha 3 plantas. Are, plante e regue todo dia. O morango leva 2 dias.',
+  fim:['Olha só! Três! E nenhuma morreu de sede.','Da próxima vez eu trago a enxada. Prometo atrapalhar pouco.']},
+ {f:0,t:'Café para dois',tipo:'entrega',leva:{morango:2},onde:[31,23],lugar:'na praça',ic:'caneca',
+  pede:['Fiz café demais. De novo.','Se você trouxer morangos, a gente divide. Não é um encontro. É só café.'],
+  dica:'Leve 2 morangos até a praça.',
+  fim:['Um para você, um para mim. Conta certa.','Nem vi a hora passar. A gente devia repetir isso.']},
+
+ {f:1,t:'Dupla de pesca',tipo:'conta',k:'pesca',n:3,segue:1,onde:[29,30.6],lugar:'perto do píer',ic:'vara',
+  pede:['Bora pescar? Eu levo as histórias, você leva a sorte.','Vou junto com você. Se eu falar demais, me avisa.'],
+  dica:'Pesque 3 peixes no píer, em dupla.',
+  fim:['Três! Eu espantei uns dez, mas três ficaram.','Rio mais com você do que com a ilha inteira.']},
+ {f:1,t:'Bolso de conchas',tipo:'conta',k:'concha',n:5,segue:1,onde:[21,28],lugar:'ao sul, perto da praia',ic:'concha',
+  pede:['Hoje é dia de andar na areia sem motivo nenhum.','Quem achar a concha mais bonita escolhe o próximo passeio.'],
+  dica:'Juntem 5 conchas na praia. Aparecem novas todo dia.',
+  fim:['A sua ganhou. Fácil.','Então o próximo passeio é seu. Eu vou aonde for.']},
+ {f:1,t:'O gato sumiu',tipo:'conta',k:'gato',n:1,segue:1,prazo:1,onde:[14,17],lugar:'em frente à sua casa',ic:'gato',
+  pede:['Você viu o gato? Ele não apareceu para comer.','Eu ajudo a procurar. Dois olham melhor do que um.'],
+  dica:'Achem o gato na mata do leste e façam carinho nele até o fim de amanhã.',
+  fim:['Dormindo! O dia todo dormindo!','Você ficou tão preocupada. Eu reparei. Gosto disso em você.']},
+
+ {f:2,t:'Cesta da praça',tipo:'entrega',leva:{milho:2,girassol:2},prazo:6,onde:[33,22],lugar:'na praça',ic:'girassol',
+  pede:['Vai ter festa na praça, e eu disse que a gente cuidava da cesta.','Eu falei "a gente" sem pensar. Tudo bem para você?'],
+  dica:'Leve 2 milhos e 2 girassóis em até 6 dias. As sementes estão na venda.',
+  fim:['Ficou linda. Todo mundo perguntou quem fez.','Eu disse que foi a minha melhor amiga.']},
+ {f:2,t:'Ninguém está olhando',tipo:'danca',n:10,erra:4,vel:1.9,onde:[28,23],lugar:'na praça',ic:'nota',
+  pede:['A festa acabou, mas a música não.','Você dança? Eu danço muito mal. Isso ajuda.'],
+  dica:'Dance na praça: aperte a seta que aparecer antes de o tempo acabar.',
+  fim:['Só pisei no seu pé duas vezes. Recorde.','Fazia tempo que eu não ficava tão à vontade com alguém.']},
+ {f:2,t:'O robalo teimoso',tipo:'conta',k:'robalo',n:1,segue:1,onde:[29.5,31],lugar:'perto do píer',ic:'robalo',
+  pede:['Tem um robalo que me venceu três vezes.','Com você do meu lado, desta vez ele não escapa.'],
+  dica:'Pesque um robalo em dupla. Ele é rápido.',
+  fim:['Pegamos! Você viu? Pegamos!','Desculpa o abraço. Quer dizer, não desculpa, não.']},
+
+ {f:3,t:'Pôr do sol no píer',tipo:'hora',de:17,ate:18.75,onde:[28.6,33.6],lugar:'na entrada do píer',ic:'sol',
+  pede:['Queria te mostrar uma coisa, mas só dá certo na hora exata.','Me encontra aqui no fim da tarde? Eu espero.'],
+  dica:'Encontre seu par na entrada do píer entre 17h e 18h45.',
+  fim:['Olha o mar ficando laranja.','Eu já vi esse pôr do sol mil vezes. Hoje eu quase não olhei para ele.']},
+ {f:3,t:'Buquê com pressa',tipo:'entrega',leva:{girassol:3,morango:3},prazo:4,onde:[20.4,12.4],lugar:'perto do ipê rosa',ic:'girassol',
+  pede:['Preciso de ajuda com um buquê. É para uma pessoa especial.','Não faz essa cara. Um dia eu conto para quem é.'],
+  dica:'Leve 3 girassóis e 3 morangos em até 4 dias. Plante hoje e não esqueça de regar.',
+  fim:['Ficou perfeito. Agora fecha os olhos.','Era para você. Sempre foi.']},
+ {f:3,t:'Noite de vaga-lumes',tipo:'vaga',n:8,seg:50,onde:[20.4,12.4],lugar:'perto do ipê rosa',ic:'vaga',
+  pede:['De noite, esta mata acende sozinha.','Vem comigo? Prometo segurar a sua mão se ficar escuro. Só por isso, claro.'],
+  dica:'Depois das 18h30, fale de novo e junte 8 vaga-lumes em 50 segundos.',
+  fim:['Agora solta todos de uma vez. Isso.','Eu queria guardar você olhando para cima assim.']},
+
+ {f:4,t:'A lua no anzol',tipo:'conta',k:'peixelua',n:1,segue:1,onde:[29,30.6],lugar:'perto do píer',ic:'peixelua',
+  pede:['Dizem que quem pesca um peixe-lua ganha coragem.','Estou precisando de um pouco. Vem comigo?'],
+  dica:'Pesque um peixe-lua em dupla, depois das 18h30. É o peixe mais rápido da ilha.',
+  fim:['Você conseguiu! Então a coragem agora é nossa.','Tem uma coisa que eu quero te falar faz tempo. Mas ainda não aqui.']},
+ {f:4,t:'A última dança',tipo:'danca',n:16,erra:3,vel:1.35,noite:1,onde:[20.4,12.4],lugar:'sob o ipê rosa',ic:'coracao',
+  pede:['Lembra da nossa primeira dança?','Quero outra. Desta vez, de noite e só nós dois.'],
+  dica:'Dance sob o ipê rosa depois das 18h30. Esta música é bem mais rápida.',
+  fim:['Desta vez eu não pisei no seu pé.','Amanhã, quando escurecer, sobe até o farol. Eu vou estar lá.']},
+ {f:4,t:'A luz do farol',tipo:'final',onde:[45,15.6],lugar:'no farol',ic:'farol',
+  pede:['Você veio.','Todas as janelas estão acesas. Só falta a luz lá de cima, e ela precisa de nós dois.'],
+  dica:'Fale de novo no farol depois das 18h30.',fim:[]}
+];
+const PAPO=[ // conversa solta, conforme a fase
+ ['Bom te ver por aqui.','Essa ilha é pequena. A gente vai se esbarrar muito.'],
+ ['Guardei uma piada para te contar. Esqueci qual era.','Com você o dia rende. Ou some. Não sei.'],
+ ['Eu ia te procurar agora mesmo.','Se me perguntarem onde eu estou, é só ver onde você está.'],
+ ['Você mudou o cabelo? Não? Então é só você mesmo.','Eu tinha uma frase pronta. Você chegou e ela sumiu.'],
+ ['Estou bem. Só um pouco nervoso o coração.','Fica mais um pouquinho?']];

@@ -126,6 +126,12 @@ const icones={concha:conchaS,moeda:spr(12,12,q=>{bola(q,5.5,5.5,4,IPEA,1);q('#c0
  regador:spr(18,18,q=>{q('#2d7f93',5,7,8,8);q('#4fa5b4',5,7,3,8);q('#2d7f93',13,9,2,2);q('#2d7f93',14,6,2,4);q('#8fd0c8',13,5,4,1);q('#1d5668',3,8,1,5);q('#1d5668',4,7,1,1);q('#1d5668',4,13,1,1);q('#1d5668',7,4,5,1)}),
  vara:spr(18,18,q=>{for(let i=0;i<13;i++)q(i<4?'#7d4a38':'#d9a05b',2+i,15-i,i<4?2:1,i<4?2:1);q('#fff',15,4,1,8);q('#f0644b',14,12,3,3)}),
  bolsa:spr(18,18,q=>{q('#b5663f',3,7,12,8);q('#d98a55',3,7,12,2);q('#8a4b36',6,3,6,1);q('#8a4b36',5,4,1,3);q('#8a4b36',12,4,1,3);q('#ffc857',8,9,2,3)})};
+Object.assign(icones,{caneca:spr(18,18,q=>{q('#f0644b',4,7,8,8);q('#ff8d74',4,7,2,8);q('#6a3b2a',5,7,6,1);q('#f0644b',12,9,3,1);q('#f0644b',14,9,1,4);q('#f0644b',12,12,3,1);q('#dccfc8',6,2,1,3);q('#dccfc8',9,3,1,2)}),
+ nota:spr(18,18,q=>{q('#b06ad0',6,3,2,10);q('#b06ad0',13,2,2,9);q('#b06ad0',6,2,9,3);q('#8a48aa',3,11,5,4);q('#8a48aa',10,9,5,4)}),
+ sol:spr(18,18,q=>{bola(q,9,8,5,IPEA,1);q('#2f93a6',2,11,14,4);q('#ffe694',5,12,8,1);q('#ffe694',7,14,4,1)}),
+ vaga:spr(18,18,q=>{q('#8fd0c8',4,5,10,11);q('#c9f0e6',4,5,3,11);q('#8a5a44',5,2,8,3);q('#fdf6a8',7,8,2,2);q('#fdf6a8',11,11,2,2);q('#fdf6a8',6,13,2,1)}),
+ coracao:spr(18,18,q=>{q('#f0647b',3,5,5,4);q('#f0647b',10,5,5,4);q('#f0647b',4,4,3,1);q('#f0647b',11,4,3,1);for(let i=0;i<6;i++)q('#f0647b',3+i,8+i,12-2*i,1);q('#ffc4d4',4,5,2,2)}),
+ gato:gatoS[0]});
 for(const k of PEIXES)icones[k]=spr(18,14,q=>{const c=corP[k];q(c,4,4,9,6);q(c,3,5,11,4);q(tom(c,.4),4,8,8,2);q(tom(c,-.2),14,3,2,3);q(tom(c,-.2),14,8,2,3);q('#2b2540',5,6)});
 for(const k in PLANTAS){icones[k]=spr(18,18,q=>{
   if(k==='morango'){bola(q,9,9,5,['#a5262e','#d83a3c','#f0443c','#ff8d74'],1);q('#46a058',6,3,6,2);q('#ffe694',7,8);q('#ffe694',11,10)}
@@ -149,12 +155,13 @@ const bloco=(a,b,c,d)=>{for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)solido[I(x,y)]
 bloco(10,12,14,14);bloco(28,13,32,15);bloco(42,12,44,13);
 const cercas=[];for(let x=6;x<=18;x++){if(x<11||x>13)cercas.push([x,18]);cercas.push([x,26])}for(let y=19;y<26;y++)cercas.push([6,y],[18,y]);
 for(const[x,y]of cercas)solido[I(x,y)]=true;
+const MOR_CASA=[[33.5,18],[25,32],[25,13]];
 const coisas=[]; // {img,x,y} ancoradas na base
 const por=(img,tx,ty,k)=>{coisas.push({img,x:tx*T+8,y:ty*T+14,k});solido[I(tx,ty)]=true};
 por('ipeA',30,20);por('ipeR',22,9);
 coisas.push({img:casa,x:12.5*T,y:15*T},{img:venda,x:30.5*T,y:16*T},{img:farolS,x:43.5*T,y:14*T+2,farol:1});
 por(caixaCor,16,15);por(caixote,8,16);
-const longe=(x,y)=>dcam(x+.5,y+.5)>1.7&&Math.hypot(x-30,y-20)>5.5&&!(x>7&&x<18&&y>9&&y<18)&&!(x>4&&x<20&&y>16&&y<28)&&!(x>25&&x<35&&y>9&&y<18)&&!(x>36&&x<50&&y>4&&y<21)&&Math.hypot(x-22,y-9)>2.5;
+const longe=(x,y)=>MIS.every(q=>Math.hypot(q.onde[0]-x-.5,q.onde[1]-y-.5)>2.2)&&MOR_CASA.every(q=>Math.hypot(q[0]-x-.5,q[1]-y-.5)>1.8)&&dcam(x+.5,y+.5)>1.7&&Math.hypot(x-30,y-20)>5.5&&!(x>7&&x<18&&y>9&&y<18)&&!(x>4&&x<20&&y>16&&y<28)&&!(x>25&&x<35&&y>9&&y<18)&&!(x>36&&x<50&&y>4&&y<21)&&Math.hypot(x-22,y-9)>2.5;
 for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const t=tipo[I(x,y)];if(solido[I(x,y)]||!longe(x,y))continue;const r=hash(x,y,77),perto=coisas.some(c=>c.k&&Math.hypot(c.x/T-x-.5,c.y/T-y-.8)<2.1);
   if(t===2&&!perto){const mata=noise(x*.2,y*.2,8)>.5;if(r<(mata?.34:.06))por('arv',x,y,1);else if(r>.95)por('arb',x,y,1);else if(r>.93)por(pedra,x,y,1)}
   if(t===1&&!perto&&r<.09)por(coqueiro,x,y,1);else if(t===1&&!perto&&r>.97)por(pedra,x,y,1)}
@@ -187,12 +194,14 @@ const agua=[0,1,2,3].map(f=>{const c=cv(64,64),x=c.getContext('2d');x.fillStyle=
   for(let i=0;i<26;i++){const a=hash(i,1)*64|0,b=hash(i,2)*64|0,l=3+hash(i,3)*6|0,k=(f+i)%4;x.fillStyle=i%3?'#3ba3b3':'#287f95';x.fillRect(a+k,b,l,1);x.fillRect(a+k+1-64,b,l,1);if(k===0&&i%4===0){x.fillStyle='#a6e6dc';x.fillRect(a,b,2,1)}}return c});
 
 /* ---------- estado ---------- */
-const novo=()=>({v:1,dia:1,t:6,moedas:40,ganho:0,en:100,x:12.5*T,y:16.7*T,bag:{},sem:{morango:6},hor:{},cartas:[],pres:{},conc:0,conchas:[],chuva:false,fim:false,sel:'morango',fer:0,carinho:0,falou:{}});
+const novo=()=>({v:2,m:0,on:false,base:{},ini:1,ct:{},dia:1,t:6,moedas:40,ganho:0,en:100,x:12.5*T,y:16.7*T,bag:{},sem:{morango:6},hor:{},pres:{},conchas:[],chuva:false,fim:false,sel:'morango',fer:0,carinho:0,falou:{}});
 let S=novo(),rodando=false,ocupado=0,som=true;
 const est=()=>Math.floor((S.dia-1)/5)%4, noite=()=>S.t>=18.5;
-const nC=()=>S.cartas.filter(Boolean).length;
+const mis=()=>MIS[S.m],fase=()=>S.fim?4:mis().f,nJ=()=>Math.round(S.m*8/14);
+const soma=k=>S.ct[k]=(S.ct[k]||0)+1,feito=k=>(S.ct[k]||0)-(S.base[k]||0);
+const preco=k=>Math.round(ITENS[k].v*(fase()>=3?1.2:1)),quer=k=>S.on&&!S.fim&&mis().k===k;
 const salvar=()=>{if(rodando)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const ler=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.v===1?{...novo(),...d}:null}catch(e){return null}};
+const ler=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.v===1){delete d.cartas;d.fim=false;d.v=2;d.y=16.7*T;d.x=12.5*T}return d&&d.v===2?{...novo(),...d}:null}catch(e){return null}};
 const mais=(k,n=1)=>{S.bag[k]=(S.bag[k]||0)+n;if(S.bag[k]<=0)delete S.bag[k]};
 function conchasDoDia(){S.conchas=[];for(let i=0;i<5;i++)S.conchas.push(pick(praia))}
 
@@ -202,11 +211,22 @@ const MOR=[
   fala:['Terra boa é igual conversa boa: não adianta ter pressa.','Fecho a venda só quando dá sono. E sono eu nunca tenho.','Abóbora demora, mas paga o esforço. Anota aí.','Se plantar girassol, me traz um? A venda anda sem cor.']},
  {id:'tonico',n:'Seu Tonico',f:folha({pele:'#c98d64',cabelo:'#efe9e2',estilo:'curto',roupa:'#3f6fa8',saia:'#4b4a5e',barba:'#efe9e2',chapeu:'#ffc857'}),x:25,y:32,
   fala:['O mar conta tudo. O problema é que conta baixinho.','De noite aparece peixe-lua no píer. Raro que só.','Eu cuidava do farol. Um dia ele apagou, e ninguém achou o motivo.','Peixe a gente não puxa. A gente convence.']},
- {id:'bia',n:'Bia',f:folha({pele:'#7f5139',cabelo:'#2f2430',estilo:'cacheado',roupa:'#4c9490',saia:'#e8a531'}),x:23,y:12.5,
+ {id:'bia',n:'Bia',f:folha({pele:'#7f5139',cabelo:'#2f2430',estilo:'cacheado',roupa:'#4c9490',saia:'#e8a531'}),x:25,y:13,
   fala:['Estou desenhando todas as folhas da ilha. Faltam umas nove mil.','Já reparou no ipê rosa aqui atrás? De noite ele brilha.','Dizem que o farol acende com lembrança, não com óleo.','Quando chove eu danço. Recomendo.']}];
 for(const m of MOR)Object.assign(m,{x:m.x*T,y:m.y*T,hx:m.x*T,hy:m.y*T,dir:0,fr:0,anda:0,vx:0,vy:0,esp:Math.random()*3});
-const parN={id:'par',n:CONFIG.par.nome,f:PAR,x:15.5*T,y:16.8*T,hx:15.5*T,hy:16.8*T,dir:0,fr:0,anda:0,vx:0,vy:0,esp:1};
+const parN={id:'par',n:CONFIG.par.nome,f:PAR,x:20*T,y:16.8*T,hx:20*T,hy:16.8*T,dir:0,fr:0,anda:0,vx:0,vy:0,esp:1};
 const gato={x:14*T,y:17*T,hx:13*T,hy:17*T,vx:0,vy:0,esp:1,anda:0,flip:false};
+
+// companhia: refaz o caminho dela, cada vez mais de perto
+let trilha=[];const segue=()=>S.on&&!S.fim&&!!mis().segue;
+function comecaTrilha(){trilha=[];const n=Math.max(1,Math.round(Math.hypot(S.x-parN.x,S.y-parN.y)/3));for(let i=0;i<=n;i++)trilha.push([parN.x+(S.x-parN.x)*i/n,parN.y+(S.y-parN.y)*i/n])}
+function acompanha(dt){const u=trilha[trilha.length-1];if(!u||Math.hypot(S.x-u[0],S.y-u[1])>=3)trilha.push([S.x,S.y]);const d=[14,12,9,8,7][fase()];
+  if(trilha.length>d){const p=trilha[trilha.length-1-d];trilha=trilha.slice(-d-1);const a=p[0]-parN.x,b=p[1]-parN.y;if(a||b){if(Math.abs(a)>Math.abs(b)){parN.dir=2;parN.flip=a<0}else parN.dir=b>0?0:1}parN.x=p[0];parN.y=p[1];parN.anda+=dt*9;parN.ate=.12}
+  parN.ate-=dt;parN.fr=parN.ate>0?[0,1,0,2][(parN.anda|0)%4]:0}
+function posiciona(){const casa_=[15.5,16.8],o=S.fim?casa_:mis().onde;Object.assign(parN,{hx:o[0]*T,hy:o[1]*T,vx:0,vy:0,fr:0,dir:0});
+  if(segue()){parN.x=S.x+14;parN.y=S.y;comecaTrilha()}else{parN.x=parN.hx;parN.y=parN.hy}
+  if(quer('gato')&&feito('gato')<1){let m=1e9,q;for(let i=0;i<W*H;i++)if(alcance[i]&&tipo[i]===2){const d=Math.hypot(i%W-39,(i/W|0)-25);if(d<m){m=d;q=i}}gato.hx=(q%W+.5)*T;gato.hy=((q/W|0)+.6)*T}else{gato.hx=13*T;gato.hy=17*T}
+  gato.x=gato.hx;gato.y=gato.hy}
 
 /* ---------- som: trilha original gerada na hora ---------- */
 let A,mestre,prox=0,passo=0,mot=[0,2,4,2];
@@ -233,20 +253,74 @@ function falar(quem,texto,ops=['Continuar']){return new Promise(ok=>{
 function papel(tit,txt,bt='Guardar'){return new Promise(ok=>{toca(69,74,78,81);
   abre(`<div class="caixa carta" role="dialog"><div><h2>${esc(tit)}</h2><p>${esc(txt)}</p><button class="bt">${esc(bt)}</button></div></div>`,'escuro');
   const f=()=>{fecha();ok()};fechar=f;veu.querySelector('button').onclick=f;foca()})}
-async function daCarta(i){if(S.cartas[i])return;fazPose('feliz',2);await espera(500);S.cartas[i]=true;await papel(...CONFIG.cartas[i]);const n=nC();salvar();
-  await falar(null,n<8?`Uma janela do farol acendeu. ${n} de 8.`:'As oito janelas estão acesas. Vá ao farol quando anoitecer.')}
-const PISTAS=['Tem carta na caixa de correio, ao lado da casa.','Plante, regue e colha alguma coisa na horta.','Pesque no píer, no sul da ilha.','Junte 5 conchas na praia.',`${CONFIG.gato.nome} está de olho no seu peixe. Que tal dividir?`,'Dê um presente a cada um dos três moradores.','Ganhe 300 moedas com suas vendas.','Procure o ipê rosa na mata depois das 18h30.'];
-function album(){return new Promise(ok=>{
-  abre(`<div class="caixa" role="dialog"><h2>Cartas encontradas</h2><div class="grade">${CONFIG.cartas.map((c,i)=>`<button data-c="${i}" ${S.cartas[i]?'':'disabled'}>${S.cartas[i]?`<img src="${ic('carta')}" alt="">${esc(c[0])}`:'?'}</button>`).join('')}</div><p>${esc(PISTAS.filter((_,i)=>!S.cartas[i]).slice(0,3).join(' '))}</p><button class="bt" id="xf">Fechar</button></div>`,'escuro');
-  const f=()=>{fecha();ok()};fechar=f;$('xf').onclick=f;veu.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{await papel(...CONFIG.cartas[+b.dataset.c],'Voltar');await album();ok()});$('xf').focus()})}
+const txtLeva=q=>Object.entries(q.leva).map(([k,n])=>`${ITENS[k].n} ${Math.min(n,S.bag[k]||0)}/${n}`).join(', ');
+const resta=q=>q.prazo-(S.dia-S.ini);
+const pronto=q=>q.tipo==='conta'?feito(q.k)>=q.n:q.tipo==='entrega'?Object.entries(q.leva).every(([k,n])=>(S.bag[k]||0)>=n):false;
+function pistaTxt(){if(S.fim)return'';if(vaga)return`Vaga-lumes: ${vaga.n} de ${vaga.q.n}\nFaltam ${Math.ceil(vaga.s)} segundos`;const q=mis(),c=`Fase ${q.f+1}: ${FASES[q.f].n}\n`;
+  if(!S.on)return c+`${parN.n} está ${q.lugar}. Vá conversar.`;
+  if(pronto(q)&&!q.segue)return c+`Pronto! Fale com ${parN.n}, ${q.lugar}.`;
+  return c+q.dica+(q.tipo==='conta'&&q.n>1?` (${feito(q.k)} de ${q.n})`:q.tipo==='entrega'?` (${txtLeva(q)})`:'')+(q.prazo?` Dias restantes: ${resta(q)}.`:'')}
+function lembranca(i,bt='Guardar'){const[t,x,foto]=CONFIG.lembrancas[i];return new Promise(ok=>{toca(69,74,78,81);
+  abre(`<div class="caixa carta lemb" role="dialog"><div><img src="${foto?esc(foto):ic(MIS[i].ic)}" class="${foto?'foto':''}" alt=""><h2>${esc(t)}</h2><p>${esc(x)}</p><button class="bt">${bt}</button></div></div>`,'escuro');
+  const f=()=>{fecha();ok()};fechar=f;veu.querySelector('button').onclick=f;foca()})}
+const cortina=async f=>{$('noite').style.opacity=1;await espera(520);f();hud();await espera(150);$('noite').style.opacity=0;await espera(350)};
+async function concluir(){const q=mis(),i=S.m;olha(parN);if(q.leva)for(const k in q.leva)mais(k,-q.leva[k]);
+  fazPose('feliz',2);if(q.f>=3)coracoes((S.x+parN.x)/2,S.y-36);toca(71,74,78,83);
+  for(const f of q.fim)await falar(parN,f);
+  await lembranca(i);S.moedas+=20+q.f*15;S.m++;S.on=false;const nova=mis().f;
+  if(nova!==q.f){await papel(...CONFIG.cartas[q.f]);await papel(`Fase ${nova+1}: ${FASES[nova].n}`,`${FASES[nova].b}\n\nDificuldade: ${FASES[nova].dif}.`,'Continuar')}
+  await cortina(posiciona);salvar();if(i===13)await falar(null,'As oito janelas do farol estão acesas.')}
+const depois=async()=>{if(segue()&&pronto(mis()))await concluir()};
+async function comPar(){olha(parN);
+  if(S.fim){fazPose('feliz');coracoes(parN.x,parN.y-34);return void await falar(parN,pick(CONFIG.final.depois))}
+  const q=mis();
+  if(!S.on){fazPose('aceno',1);for(const f of q.pede)await falar(parN,f);await falar(null,`Missão: ${q.t}. ${q.dica}`,['Combinado']);
+    S.on=true;S.base={...S.ct};S.ini=S.dia;if(q.k==='concha'&&S.conchas.length<q.n)conchasDoDia();if(q.segue)comecaTrilha();if(q.k==='gato'){const[x,y]=[parN.x,parN.y];posiciona();parN.x=x;parN.y=y;comecaTrilha()}salvar();
+    if(q.tipo!=='danca'&&q.tipo!=='final'||(q.noite||q.tipo==='final')&&!noite())return}
+  if(pronto(q))return concluir();
+  if(q.tipo==='danca'){if(q.noite&&!noite())return void await falar(parN,'Ainda está claro. Volta depois das 18h30?');if(await falar(parN,'Vamos dançar?',['Vamos!','Daqui a pouco'])!==0)return;
+    if(await dancar(q))return concluir();fazPose('triste',2);return void await falar(parN,'Nós dois nos embolamos! Respira e vamos de novo.')}
+  if(q.tipo==='hora'){if(S.t>=q.de&&S.t<=q.ate){fazPose('danca',.1);return concluir()}return void await falar(parN,S.t<q.de?'Ainda é cedo. Me encontra aqui a partir das 17h?':'O sol já foi. Amanhã ele volta, e eu também.')}
+  if(q.tipo==='vaga'){if(!noite())return void await falar(parN,'Eles só acendem depois das 18h30. Volta de noite?');if(S.t>23)return void await falar(parN,'Está tarde. Amanhã, um pouco mais cedo?');if(await falar(parN,'Olha quantos! Consegue juntar?',['Consigo!','Espera'])===0)soltaVaga(q);return}
+  if(q.tipo==='final')return noite()?final():void await falar(parN,'Espera escurecer comigo?');
+  await falar(parN,q.tipo==='entrega'&&Object.keys(q.leva).some(k=>S.bag[k])?'Já tem um pouco aí! Falta quase nada.':pick(PAPO[q.f]))}
+async function checaPrazo(){const q=mis();if(!S.fim&&S.on&&q.prazo&&resta(q)<0){S.on=false;posiciona();await falar(null,`O prazo de "${q.t}" acabou, mas ninguém ficou bravo. Fale com ${parN.n} para tentar de novo.`)}}
+
+/* dança: apertar a seta certa no tempo */
+let teclaPainel=null;
+function dancar(q){return new Promise(ok=>{const D=['ArrowLeft','ArrowDown','ArrowUp','ArrowRight'],G=[180,90,270,0],N=['Esquerda','Baixo','Cima','Direita'],seta=g=>`<svg viewBox="0 0 10 10" shape-rendering="crispEdges" style="transform:rotate(${g}deg)"><path fill="currentColor" d="M1 4h4V1h1v1h1v1h1v1h1v2H8v1H7v1H6v1H5V6H1z"/></svg>`;
+  abre(`<div class="caixa danca" role="dialog"><h2>Dança</h2><p id="dtx"></p><div id="dseta"></div><div id="dtempo"><i></i></div><div class="setas">${G.map((g,i)=>`<button data-d="${i}" aria-label="${N[i]}">${seta(g)}</button>`).join('')}</div></div>`,'');
+  let i=0,er=0,at=-1,ult=0,t0=0,vivo=true,trava=true;fazPose('danca',99);parN.pula=true;
+  const sai=v=>{vivo=false;teclaPainel=null;pose=null;parN.pula=false;fecha();ok(v)};fechar=()=>sai(false);
+  const tx=()=>$('dtx').textContent=`Passo ${Math.min(i+1,q.n)} de ${q.n}. Tropeços: ${er} de ${q.erra}.`;
+  const prox_=()=>{if(!vivo)return;if(er>=q.erra)return sai(false);if(i>=q.n)return sai(true);let n;do n=Math.random()*4|0;while(n===at);at=n;tx();$('dseta').innerHTML=seta(G[n]);$('dseta').className='';t0=performance.now();trava=false};
+  const joga=d=>{if(trava||!vivo)return;trava=true;const c=d===at;i++;if(!c)er++;$('dseta').className=c?'certo':'errou';tx();toca(c?69+[0,2,5,7,9,12][i%6]:48);setTimeout(prox_,170)};
+  teclaPainel=c=>{const k=D.indexOf(c);if(k<0)return false;joga(k);return true};
+  veu.querySelectorAll('[data-d]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();joga(+b.dataset.d)});
+  const lim=()=>q.vel*(1-.3*i/q.n),laco=()=>{if(!vivo)return;const r=trava?1:1-(performance.now()-t0)/1000/lim();$('dtempo').firstChild.style.width=Math.max(0,r)*100+'%';if(r<=0)joga(-1);requestAnimationFrame(laco)};
+  tx();setTimeout(prox_,700);laco()})}
+
+/* vaga-lumes: encostar neles antes de o tempo acabar */
+let vaga=null;
+function soltaVaga(q){const L=[];for(let i=0;i<W*H;i++)if(alcance[i]&&Math.hypot(i%W-23,(i/W|0)-13)<8)L.push([(i%W+.5)*T,((i/W|0)+.5)*T]);
+  vaga={q,n:0,s:q.seg,L,v:Array.from({length:q.n+3},(_,i)=>{const p=pick(L);return{x:p[0],y:p[1],f:i*1.7,p}})}}
+function passoVaga(dt){vaga.s-=dt;for(const v of vaga.v){v.f+=dt;const a=v.x-S.x,b=v.y-S.y+6,d=Math.hypot(a,b)||1;v.x+=(Math.sin(v.f*1.3)*14+(v.p[0]-v.x)*.5+(d<34?a/d*26:0))*dt;v.y+=(Math.cos(v.f)*12+(v.p[1]-v.y)*.5+(d<34?b/d*26:0))*dt;if(d<13){v.ok=1;vaga.n++;brilho(v.x,v.y-8);toca(74+vaga.n)}}
+  vaga.v=vaga.v.filter(v=>!v.ok);if(vaga.n>=vaga.q.n){vaga=null;painel(async()=>{await cortina(()=>{S.x=parN.x-20;S.y=parN.y;if(!livre(S.x,S.y))S.x=parN.x+20});await concluir()})}
+  else if(vaga.s<=0){vaga=null;aviso(`O tempo acabou. Fale com ${parN.n} para tentar de novo.`)}}
+
+function album(){return new Promise(ok=>{const cel=(i)=>`<button data-l="${i}" ${S.m>i?'':'disabled'}>${S.m>i?`<img src="${ic(MIS[i].ic)}" alt="">${esc(CONFIG.lembrancas[i][0])}`:'?'}</button>`;
+  abre(`<div class="caixa" role="dialog"><h2>Nossas lembranças</h2>${FASES.map((f,n)=>{const ids=MIS.map((q,i)=>i).filter(i=>MIS[i].f===n&&i<14),fim=n<4&&(S.fim||fase()>n),ab=S.fim||fase()>=n;return`<h3>${ab?`Fase ${n+1}: ${f.n}`:`Fase ${n+1}`}</h3><div class="grade">${ids.map(cel).join('')}${n<4?`<button data-c="${n}" ${fim?'':'disabled'}>${fim?`<img src="${ic('carta')}" alt="">${esc(CONFIG.cartas[n][0])}`:'Carta'}</button>`:`<button data-z ${S.fim?'':'disabled'}>${S.fim?`<img src="${ic('coracao')}" alt="">${esc(CONFIG.final.titulo)}`:'?'}</button>`}</div>`}).join('')}<button class="bt" id="xf">Fechar</button></div>`,'escuro');
+  const f=()=>{fecha();ok()},volta=async p=>{await p;await album();ok()};fechar=f;$('xf').onclick=f;
+  veu.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>volta(lembranca(+b.dataset.l,'Voltar')));veu.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>volta(papel(...CONFIG.cartas[+b.dataset.c],'Voltar')));
+  veu.querySelector('[data-z]').onclick=()=>volta(papel(CONFIG.final.titulo,CONFIG.final.texto,'Voltar'));$('xf').focus({preventScroll:true})})}
 function lista(modo){return new Promise(ok=>{ // modo: comprar | vender | bolsa | presente
   const f=v=>{fecha();ok(v)};
   const des=()=>{const it=Object.keys(S.bag);let h='';
     if(modo==='comprar')h=Object.entries(PLANTAS).map(([k,p])=>`<div class="item"><img src="${ic('s_'+k)}" alt=""><div>${p.n}<small>${p.d} dias regando. Vende por ${p.v}. Você tem ${S.sem[k]||0}.</small></div><div class="op"><button class="bt" data-b="${k}" ${S.moedas<p.custo?'disabled':''}>${p.custo} moedas</button></div></div>`).join('');
-    else h=it.map(k=>`<div class="item"><img src="${ic(k)}" alt=""><div>${ITENS[k].n} ×${S.bag[k]}<small>${modo==='bolsa'?(ITENS[k].come?`Comer dá ${ITENS[k].come} de energia`:'Venda ou dê de presente'):`${ITENS[k].v} moedas cada`}</small></div><div class="op">${modo==='vender'?`<button class="bt" data-v="${k}">Vender 1</button><button class="bt b2" data-t="${k}">Tudo</button>`:modo==='presente'?`<button class="bt" data-p="${k}">Dar</button>`:ITENS[k].come?`<button class="bt" data-e="${k}">Comer</button>`:''}</div></div>`).join('')||'<p>Sua bolsa está vazia. Colha, pesque ou junte conchas.</p>';
+    else h=it.map(k=>`<div class="item"><img src="${ic(k)}" alt=""><div>${ITENS[k].n} ×${S.bag[k]}<small>${modo==='bolsa'?(ITENS[k].come?`Comer dá ${ITENS[k].come} de energia`:'Venda ou dê de presente'):`${preco(k)} moedas cada`}</small></div><div class="op">${modo==='vender'?`<button class="bt" data-v="${k}">Vender 1</button><button class="bt b2" data-t="${k}">Tudo</button>`:modo==='presente'?`<button class="bt" data-p="${k}">Dar</button>`:ITENS[k].come?`<button class="bt" data-e="${k}">Comer</button>`:''}</div></div>`).join('')||'<p>Sua bolsa está vazia. Colha, pesque ou junte conchas.</p>';
     abre(`<div class="caixa" role="dialog"><h2>${{comprar:'Sementes da venda',vender:'Vender',bolsa:'Sua bolsa',presente:'O que você quer dar?'}[modo]}</h2><p style="margin:0 0 8px">Você tem ${S.moedas} moedas.</p>${h}<div class="op"><button class="bt b2" id="xf">Fechar</button></div></div>`,'escuro');
     fechar=()=>f(null);$('xf').onclick=()=>f(null);
-    const vende=(k,n)=>{const g=ITENS[k].v*n;S.moedas+=g;S.ganho+=g;mais(k,-n);toca(76,81);refaz()};
+    const vende=(k,n)=>{const g=preco(k)*n;S.moedas+=g;S.ganho+=g;mais(k,-n);toca(76,81);refaz()};
     veu.querySelectorAll('[data-b],[data-v],[data-t],[data-p],[data-e]').forEach(b=>b.onclick=()=>{const d=b.dataset;
       if(d.b){S.moedas-=PLANTAS[d.b].custo;S.sem[d.b]=(S.sem[d.b]||0)+1;S.sel=d.b;toca(74);refaz()}if(d.v)vende(d.v,1);if(d.t)vende(d.t,S.bag[d.t]);if(d.p)f(d.p);
       if(d.e){mais(d.e,-1);S.en=Math.min(100,S.en+ITENS[d.e].come);toca(69,71);refaz()}})};
@@ -266,34 +340,34 @@ async function pescar(){if(S.en<5)return aviso('Sem energia. Coma algo ou durma.
     const q=(t)=>{if(!vivo)return;a=(a+dir*vel*Math.min(.05,(t-ult)/1000)+6.2832)%6.2832;ult=t;x.clearRect(0,0,50,50);
       for(let i=0;i<120;i++){const g=i/120*6.2832,d=Math.abs(((g-z)%6.2832+9.4248)%6.2832-3.1416);x.fillStyle=d<larg/2?'#ffc857':'#2d7f93';for(let r=17;r<22;r++)x.fillRect(Math.round(25+Math.cos(g)*r),Math.round(25+Math.sin(g)*r),1,1)}
       x.fillStyle='#f0644b';x.fillRect(Math.round(23+Math.cos(a)*19),Math.round(23+Math.sin(a)*19),5,5);x.drawImage(icones.sardinha,16,18);requestAnimationFrame(q)};requestAnimationFrame(q);$('px').focus()});
-  boia=null;if(!ok){fazPose('triste',2);return aviso('Escapou. Tente de novo!')}fazPose('pulo',1.2);mais(k);toca(74,78,81);aviso(`Você pescou: ${ITENS[k].n}!`);await daCarta(2)}
+  boia=null;if(!ok){fazPose('triste',2);return aviso('Escapou. Tente de novo!')}fazPose('pulo',1.2);mais(k);toca(74,78,81);aviso(`Você pescou: ${ITENS[k].n}!`);soma('pesca');soma(k);await espera(900);await depois()}
 
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
-async function dormir(forcado){fazPose('dorme',1.3);await espera(700);$('noite').style.opacity=1;await espera(600);
+async function dormir(forcado){vaga=null;fazPose('dorme',1.3);await espera(700);$('noite').style.opacity=1;await espera(600);
   for(const k in S.hor){const h=S.hor[k];if(h.c&&(h.w||S.chuva))h.a=Math.min(PLANTAS[h.c].d,h.a+1);h.w=false}
   pose=null;S.dia++;S.t=6;S.en=forcado?70:100;S.x=12.5*T;S.y=16.7*T;P.dir=0;P.dx=0;P.dy=1;S.chuva=Math.random()<.22;S.falou={};
-  if(S.chuva)for(const k in S.hor)S.hor[k].w=true;conchasDoDia();if(est()!==estacaoChao){pintaChao(est());aviso(`Chegou uma nova estação: ${PAL[est()].n.toLowerCase()}.`)}
-  salvar();hud();await espera(400);$('noite').style.opacity=0;if(forcado)await falar(null,'Você cochilou em pé e acordou na cama. Dormir antes da meia-noite descansa mais.')}
+  if(S.chuva)for(const k in S.hor)S.hor[k].w=true;conchasDoDia();if(fase()>=1&&!S.chuva)Object.values(S.hor).filter(h=>h.c&&h.a<PLANTAS[h.c].d).slice(0,4).forEach(h=>h.w=true);posiciona();if(est()!==estacaoChao){pintaChao(est());aviso(`Chegou uma nova estação: ${PAL[est()].n.toLowerCase()}.`)}
+  salvar();hud();await espera(400);$('noite').style.opacity=0;if(forcado)await falar(null,'Você cochilou em pé e acordou na cama. Dormir antes da meia-noite descansa mais.');await checaPrazo()}
 
-async function conversar(m){olha(m);fazPose('aceno',1);if(m===parN){const v=pick(['Que bom ver a ilha acesa de novo.','Fica mais um pouco comigo olhando o mar?','Reguei nada hoje. Só fiquei te vendo trabalhar.','O farol é bonito. Mas eu estava olhando para você.']);coracoes(m.x,m.y-34);fazPose('feliz');return void await falar(m,v)}
+async function conversar(m){olha(m);fazPose('aceno',1);if(m===parN)return comPar();
   const ops=['Conversar',...(m.id==='zuleica'?['Comprar sementes','Vender']:[]),'Dar presente','Tchau'];
   const o=ops[await falar(m,S.chuva?'Eita, que chuva! Pelo menos a horta agradece.':noite()?'Boa noite! Olha que céu.':'Oi! Tudo bem por aí?',ops)];
   if(o==='Conversar')await falar(m,m.fala[(S.dia+(S.falou[m.id]||0))%4]),S.falou[m.id]=(S.falou[m.id]||0)+1;
   if(o==='Comprar sementes')await lista('comprar');
-  if(o==='Vender'){await lista('vender');await checaGanho()}
+  if(o==='Vender')await lista('vender');
   if(o==='Dar presente'){if(!Object.keys(S.bag).length)return void await falar(m,'Sua bolsa está vazia, mas a intenção valeu.');const k=await lista('presente');if(!k)return;mais(k,-1);S.pres[m.id]=(S.pres[m.id]||0)+1;coracoes(m.x,m.y-34);toca(71,74,78);
-    await falar(m,`${ITENS[k].n}? Para mim? ${pick(['Ganhei o dia.','Vou guardar com carinho.','Você é gente boa demais.'])}`);if(MOR.every(n=>S.pres[n.id]))await daCarta(5)}}
-const checaGanho=async()=>{if(S.ganho>=300)await daCarta(6)};
+    await falar(m,`${ITENS[k].n}? Para mim? ${pick(['Ganhei o dia.','Vou guardar com carinho.','Você é gente boa demais.'])}`)}}
 function olha(m){const a=S.x-m.x,b=S.y-m.y;m.dir=Math.abs(a)>Math.abs(b)?2:b>0?0:1;m.flip=a<0;m.vx=m.vy=0;m.anda=0;m.esp=2}
 
 /* ---------- final ---------- */
 let feixe=0,cena=null;
-async function final(){S.fim=true;salvar();$('hud').hidden=true;
+async function final(){$('noite').style.opacity=1;await espera(550);S.fim=true;salvar();$('hud').hidden=true;$('noite').style.opacity=0;
   cena={x:43.5*T,y:11.3*T};S.x=42.6*T;S.y=15.2*T;P.dir=2;P.flip=false;P.fr=0;
   Object.assign(parN,{x:47.6*T,y:15.2*T,dir:2,flip:true,hx:15.5*T,hy:16.8*T});
   await espera(1200);feixe=performance.now();toca(62,66,69,74,78,81);await espera(1800);
   for(let i=0;i<40;i++){parN.x-=1.45;parN.anda+=.3;parN.fr=[0,1,0,2][(parN.anda|0)%4];await espera(35)}parN.fr=0;coracoes((S.x+parN.x)/2,S.y-36);fazPose('feliz',2.5);
   for(const f of CONFIG.final.falas)await falar(parN,f);
+  await falar(parN,CONFIG.final.pergunta,CONFIG.final.respostas);parN.x=S.x+15;coracoes((S.x+parN.x)/2,S.y-36);
   for(let i=0;i<5;i++)setTimeout(()=>fogos(43.5*T+(Math.random()-.5)*170,4*T+Math.random()*50),i*450);fazPose('danca',3);await espera(2800);
   await papel(CONFIG.final.titulo,CONFIG.final.texto,'Ficar na ilha');
   await falar(null,'O farol está aceso. A ilha continua aqui, e agora vocês moram nela juntos.');
@@ -304,17 +378,16 @@ const alvo=()=>[Math.floor((S.x+P.dx*13)/T),Math.floor((S.y-3+P.dy*12)/T)];
 const perto=(x,y,r=22)=>Math.hypot(S.x+P.dx*6-x,S.y+P.dy*6-y)<r;
 const FER=['enxada','regador','semente','vara','bolsa'];
 function acao(){
-  const g=S.conchas.findIndex(c=>perto(c[0]*T+8,c[1]*T+10,16));if(g>=0)return['Pegar concha',async()=>{S.conchas.splice(g,1);mais('concha');S.conc++;toca(78,81);if(S.conc>=5)await daCarta(3);else if(!S.cartas[3])aviso(`Conchas: ${S.conc} de 5`)}];
-  for(const m of[...MOR,...(S.fim?[parN]:[])])if(perto(m.x,m.y,21))return[`Falar com ${m.n}`,()=>conversar(m)];
-  if(perto(gato.x,gato.y,17)){const px=PEIXES.find(k=>S.bag[k]);if(px&&!S.cartas[4])return['Dar peixe',async()=>{mais(px,-1);coracoes(gato.x,gato.y-10);toca(81,85);await falar(null,`${CONFIG.gato.nome} devora o peixe, sai correndo e volta com uma carta na boca.`);await daCarta(4)}];return['Fazer carinho',()=>{gato.esp=2;gato.vx=gato.vy=0;coracoes(gato.x,gato.y-10);toca(76,79)}]}
-  if(perto(16.5*T,15.9*T,20))return S.cartas[0]?['Ver correio',()=>aviso('Nenhuma carta nova hoje.')]:['Abrir correio',()=>daCarta(0)];
-  if(perto(8.5*T,16.9*T,20))return['Vender',async()=>{await lista('vender');await checaGanho()}];
+  const g=S.conchas.findIndex(c=>perto(c[0]*T+8,c[1]*T+10,16));if(g>=0)return['Pegar concha',async()=>{S.conchas.splice(g,1);mais('concha');soma('concha');toca(78,81);if(quer('concha'))aviso(`Conchas: ${feito('concha')} de ${mis().n}`);await depois()}];
+  for(const m of[...MOR,...(segue()||vaga?[]:[parN])])if(perto(m.x,m.y,21))return[`Falar com ${m.n}`,()=>conversar(m)];
+  if(perto(gato.x,gato.y,17)){return['Fazer carinho',async()=>{gato.esp=2;gato.vx=gato.vy=0;coracoes(gato.x,gato.y-10);toca(76,79);soma('gato');await depois()}]}
+  if(perto(16.5*T,15.9*T,20))return quer('carta')&&!feito('carta')?['Pegar a carta',()=>{soma('carta');toca(74,78);aviso(`A carta é de ${parN.n}. Hora de devolver.`)}]:['Ver correio',()=>aviso('Nada no correio hoje.')];
+  if(perto(8.5*T,16.9*T,20))return['Vender',()=>lista('vender')];
   if(perto(12.5*T,15.2*T,16))return['Dormir',async()=>{if(await falar(null,'Dormir até amanhã? O jogo é salvo.',['Dormir','Ainda não'])===0)await dormir()}];
-  if(perto(30.5*T,16.2*T,14))return['Entrar na venda',async()=>{const i=await falar(MOR[0],'Pode entrar, a casa é sua!',['Comprar sementes','Vender','Sair']);if(i===0)await lista('comprar');if(i===1){await lista('vender');await checaGanho()}}];
-  if(perto(43.5*T,14.3*T,22))return['Ver o farol',async()=>{const n=nC();if(S.fim)return void await falar(null,'A luz gira devagar sobre o mar. Está quentinho aqui.');if(n<8)return void await falar(null,`O farol está apagado. ${n===1?'Uma janela brilha':n+' janelas brilham'} de 8. Cada carta acende mais uma.`);if(!noite())return void await falar(null,'As oito janelas estão acesas. Volte depois das 18h30, quando escurecer.');await final()}];
-  if(perto(22.5*T,9.9*T,22))return['Tocar o ipê',async()=>{if(S.cartas[7])return aviso('As flores balançam devagar.');if(!noite())return void await falar(null,'Tem um brilho fraco entre as raízes. De noite deve dar para ver melhor.');await daCarta(7)}];
+  if(perto(30.5*T,16.2*T,14))return['Entrar na venda',async()=>{const i=await falar(MOR[0],'Pode entrar, a casa é sua!',['Comprar sementes','Vender','Sair']);if(i===0)await lista('comprar');if(i===1)await lista('vender')}];
+  if(perto(43.5*T,14.3*T,22))return['Ver o farol',()=>falar(null,S.fim?'A luz gira devagar sobre o mar. Está quentinho aqui.':`O farol está apagado. Janelas acesas: ${nJ()} de 8. Cada lembrança de vocês traz mais luz.`)];
   const[x,y]=alvo(),k=x+','+y,h=S.hor[k],f=FER[S.fer],horta=x>=CAMPO[0]&&x<=CAMPO[2]&&y>=CAMPO[1]&&y<=CAMPO[3];
-  if(h?.c&&h.a>=PLANTAS[h.c].d)return['Colher',async()=>{const c=h.c;h.c=null;h.a=0;mais(c);brilho(x*T+8,y*T+4);toca(74,78);fazPose('feliz',1);aviso(`Você colheu: ${PLANTAS[c].n}`);await daCarta(1)}];
+  if(h?.c&&h.a>=PLANTAS[h.c].d)return['Colher',async()=>{const c=h.c;h.c=null;h.a=0;mais(c);brilho(x*T+8,y*T+4);toca(74,78);fazPose('feliz',1);aviso(`Você colheu: ${PLANTAS[c].n}`);soma('colhe')}];
   const gasta=n=>{if(S.en<n){aviso('Sem energia. Coma algo ou durma.');return false}S.en-=n;return true};
   if(f==='enxada'&&horta&&!h)return['Arar',()=>{if(gasta(2)){S.hor[k]={w:S.chuva,c:null,a:0};poeira(x*T+8,y*T+10,'#8a5a44');toca(45)}}];
   if(f==='regador'&&h&&!h.w)return['Regar',()=>{if(gasta(1)){h.w=true;poeira(x*T+8,y*T+8,'#8fd0c8');toca(64,67)}}];
@@ -322,6 +395,7 @@ function acao(){
   if(f==='vara'){for(const d of[14,26]){const a=Math.floor((S.x+P.dx*d)/T),b=Math.floor((S.y-2+P.dy*d)/T);if(!dentro(a,b)||tipo[I(a,b)]===0)return['Pescar',pescar]}}
   if(h&&!h.c&&f!=='semente')return h.w||f==='regador'?null:['Terra pronta',()=>aviso('Escolha as sementes para plantar.')];
   if(h?.c&&!h.w)return['Falta água',()=>aviso('Escolha o regador para molhar.')];
+  if(segue()&&perto(parN.x,parN.y,30))return[`Falar com ${parN.n}`,()=>conversar(parN)];
   return null}
 async function agir(){if(ocupado||!rodando)return;const a=acao();if(!a){const d=['A enxada funciona dentro da cerca, na horta.','O regador molha terra arada.','Sementes vão na terra arada.','Use a vara de frente para o mar.','']; if(d[S.fer])aviso(d[S.fer]);return}
   ocupado++;try{await a[1]()}finally{ocupado--;teclas.clear();hud()}}
@@ -334,8 +408,8 @@ const bs=[...$('barra').children];bs.forEach((b,i)=>{b.onclick=()=>{escolhe(i);b
 $('imoeda').src=ic('moeda');$('icarta').src=ic('carta');$('dedica').textContent=CONFIG.dedicatoria;
 let rot='';
 function hud(){const m=Math.floor(S.t*6)*10;$('hora').textContent=`${String(m/60|0).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
-  $('dia').textContent=`${PAL[est()].n}, dia ${S.dia}`;$('moedas').textContent=S.moedas;$('ncartas').textContent=`${nC()}/8`;
-  $('pista').textContent=S.fim?'':nC()===8?'Suba até o farol quando anoitecer.':PISTAS.find((_,i)=>!S.cartas[i]);
+  $('dia').textContent=`${PAL[est()].n}, dia ${S.dia}`;$('moedas').textContent=S.moedas;$('ncartas').textContent=`${S.m}/14`;
+  $('pista').textContent=pistaTxt();
   $('energia').firstChild.style.width=S.en+'%';const s=S.sem[S.sel]?S.sel:Object.keys(S.sem).find(k=>S.sem[k])||S.sel;const u=ic('s_'+s);if(bs[2].firstChild.src!==u)bs[2].firstChild.src=u;bs[2].lastChild.textContent=S.sem[s]||0;
   bs.forEach((b,i)=>b.setAttribute('aria-pressed',i===S.fer))}
 function rotulo(){const a=ocupado?null:acao(),t=a?a[0]:'';if(t===rot)return;rot=t;const b=$('acao');b.style.visibility=t?'visible':'hidden';b.innerHTML=t?`${esc(t)}<span class="tecla"> (E)</span>`:''}
@@ -344,6 +418,7 @@ function rotulo(){const a=ocupado?null:acao(),t=a?a[0]:'';if(t===rot)return;rot=
 const teclas=new Set(),MAPA={ArrowUp:'c',KeyW:'c',ArrowDown:'b',KeyS:'b',ArrowLeft:'e',KeyA:'e',ArrowRight:'d',KeyD:'d'};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(!veu.hidden){const b=[...veu.querySelectorAll('button:not(:disabled)')],i=b.indexOf(document.activeElement);
+    if(teclaPainel?.(e.code)){e.preventDefault();return}
     if(e.code==='Escape'){fechar?.();e.preventDefault()}
     if(/^Arrow/.test(e.code)){b[(i+(/Up|Left/.test(e.code)?-1:1)+b.length)%b.length]?.focus();e.preventDefault()}
     if(e.code==='KeyE'&&!e.repeat){(i>=0?b[i]:b[0])?.click();e.preventDefault()}if(e.repeat&&(e.code==='Space'||e.code==='Enter'))e.preventDefault();return}
@@ -377,9 +452,9 @@ function vagueia(m,dt,raio,v){m.esp-=dt;if(m.esp<0){if(m.vx||m.vy||Math.random()
 let ult=0,ts=0,hh=0,pfx=0;
 function passoJogo(dt){
   if(!ocupado){let a=(teclas.has('d')?1:0)-(teclas.has('e')?1:0),b=(teclas.has('b')?1:0)-(teclas.has('c')?1:0);if(a&&b){a*=.707;b*=.707}if(joy){a=joy.dx;b=joy.dy}
-    if(a||b){pose=null;parada=0;vira(a,b);const v=74*dt;if(livre(S.x+a*v,S.y))S.x+=a*v;if(livre(S.x,S.y+b*v))S.y+=b*v;P.anda+=dt*9*Math.min(1,Math.hypot(a,b)+.2);P.fr=1+(P.anda|0)%4}else{P.fr=0;parada+=dt;if(!pose&&S.en<12)fazPose('cansada',.5);else if(!pose&&parada>9){fazPose('danca',4);parada=0}}
+    if(a||b){pose=null;parada=0;vira(a,b);const v=(fase()>=2?86:74)*dt;if(livre(S.x+a*v,S.y))S.x+=a*v;if(livre(S.x,S.y+b*v))S.y+=b*v;P.anda+=dt*9*Math.min(1,Math.hypot(a,b)+.2);P.fr=1+(P.anda|0)%4}else{P.fr=0;parada+=dt;if(!pose&&S.en<12)fazPose('cansada',.5);else if(!pose&&parada>9){fazPose('danca',4);parada=0}}
     S.t+=dt/26; // um dia dura uns oito minutos
-    for(const m of MOR)vagueia(m,dt,30,20);if(S.fim)vagueia(parN,dt,26,20);vagueia(gato,dt,60,26);
+    for(const m of MOR)vagueia(m,dt,30,20);if(segue())acompanha(dt);else vagueia(parN,dt,14,16);if(vaga)passoVaga(dt);vagueia(gato,dt,60,26);
     if(S.t>=24){S.t=23.99;ocupado++;dormir(true).finally(()=>{ocupado--;hud()})}
     hh+=dt;if(hh>.4){hh=0;hud()}ts+=dt;if(ts>8){ts=0;salvar()}}
   rotulo()}
@@ -402,14 +477,16 @@ function desenha(t,dt){const x=c2,hora=rodando?S.t:18.35+Math.sin(t/9000)*.15;
   if(pose&&performance.now()>pose.ate)pose=null;
   const elaEm=(m,k)=>E.push({y:m.y,im:POSE[k],x:Math.round(m.x)-18,ty:Math.round(m.y)-35-(k==='pulo'&&!calmo?Math.abs(Math.sin(t/140))*7|0:0),s:k==='dorme'?0:8,cx:Math.round(m.x),fl:k==='danca'&&!calmo&&(t/380|0)%2===1,a:1});
   if(!rodando)elaEm({x:41.2*T,y:16.2*T},'aceno');
-  else{if(pose)elaEm(S,pose.k);else pes(S,ELA,P.dir===2&&P.flip?3:P.dir,false,P.fr);if(pose?.k==='danca'&&!calmo&&Math.random()<dt*2.5)add(S.x+(Math.random()-.5)*22,S.y-32,4,-12,1.2,'#b06ad0','n');if(S.fim)pes(parN,PAR,parN.dir,parN.dir===2&&parN.flip,parN.fr)}
+  else{if(pose)elaEm(S,pose.k);else pes(S,ELA,P.dir===2&&P.flip?3:P.dir,false,P.fr);if(pose?.k==='danca'&&!calmo&&Math.random()<dt*2.5)add(S.x+(Math.random()-.5)*22,S.y-32,4,-12,1.2,'#b06ad0','n');{const n=E.length;pes(parN,PAR,parN.dir,parN.dir===2&&parN.flip,parN.fr);if(parN.pula&&!calmo)E[n].ty-=Math.abs(Math.sin(t/190))*4|0}}
   for(const m of MOR)pes(m,m.f,m.dir,m.dir===2&&m.flip,m.fr);
   E.push({y:gato.y,im:gatoS[calmo?0:(t/(gato.vx||gato.vy?140:600)|0)%2],x:Math.round(gato.x)-13,ty:Math.round(gato.y)-17,s:6,cx:Math.round(gato.x),fl:gato.flip,a:1});
   E.sort((a,b)=>a.y-b.y);
   for(const s of E){if(s.s){x.fillStyle='#1d2a4438';x.beginPath();x.ellipse(s.cx,s.y,s.s,s.s*.36,0,0,7);x.fill()}x.globalAlpha=s.a;
     if(s.fl){x.save();x.translate(s.x*2+s.im.width,0);x.scale(-1,1);x.drawImage(s.im,s.x,s.ty);x.restore()}else x.drawImage(s.im,Math.round(s.x),Math.round(s.ty));x.globalAlpha=1;
-    if(s.farol)JANELAS.forEach(([a,b],i)=>{const on=!rodando||S.cartas.filter(Boolean).length>i;x.fillStyle='#4a4560';x.fillRect(s.x+a-3,s.ty+b-3,6,7);x.fillStyle=on?'#ffe39a':'#6d6785';x.fillRect(s.x+a-2,s.ty+b-2,4,5);if(on){x.fillStyle='#fffbe0';x.fillRect(s.x+a-2,s.ty+b-2,2,2)}})}
+    if(s.farol)JANELAS.forEach(([a,b],i)=>{const on=!rodando||(S.fim?8:nJ())>i;x.fillStyle='#4a4560';x.fillRect(s.x+a-3,s.ty+b-3,6,7);x.fillStyle=on?'#ffe39a':'#6d6785';x.fillRect(s.x+a-2,s.ty+b-2,4,5);if(on){x.fillStyle='#fffbe0';x.fillRect(s.x+a-2,s.ty+b-2,2,2)}})}
   if(rodando&&!ocupado){const[a,b]=alvo();if(a>=CAMPO[0]&&a<=CAMPO[2]&&b>=CAMPO[1]&&b<=CAMPO[3]){x.fillStyle='#fff3dc';for(const[i,j]of[[0,0],[12,0],[0,15],[12,15]])x.fillRect(a*T+i,b*T+j,4,1);for(const[i,j]of[[0,0],[15,0],[0,12],[15,12]])x.fillRect(a*T+i,b*T+j,1,4)}}
+  if(vaga)for(const v of vaga.v){x.fillStyle=Math.sin(v.f*6)>-.4?'#fdf6a8':'#b7c75a';x.fillRect(Math.round(v.x)-1,Math.round(v.y)-9,3,3)}
+  if(rodando&&!S.fim&&!ocupado&&!segue()&&!vaga&&(!S.on||pronto(mis())||mis().tipo!=='conta'&&mis().tipo!=='entrega')){const a=Math.round(parN.x)-5,b=Math.round(parN.y)-50+(calmo?0:Math.round(Math.sin(t/260)*2));x.fillStyle='#2b2540';x.fillRect(a,b,11,13);x.fillRect(a+4,b+13,3,2);x.fillStyle='#fff3dc';x.fillRect(a+1,b+1,9,11);x.fillStyle='#f0644b';if(mis().f>=3){x.fillRect(a+2,b+4,3,2);x.fillRect(a+6,b+4,3,2);x.fillRect(a+2,b+5,7,2);x.fillRect(a+3,b+7,5,1);x.fillRect(a+4,b+8,3,1);x.fillRect(a+5,b+9,1,1)}else{x.fillRect(a+4,b+3,3,5);x.fillRect(a+4,b+9,3,2)}}
   if(boia){const o=calmo?0:Math.round(Math.sin(t/200));x.strokeStyle='#fff3dc';x.lineWidth=1;x.beginPath();x.moveTo(S.x+P.dx*8,S.y-16);x.quadraticCurveTo(S.x+P.dx*18,S.y-12,boia.x,boia.y+o);x.stroke();x.fillStyle='#f0644b';x.fillRect(boia.x-2,boia.y-2+o,4,4);x.fillStyle='#fff';x.fillRect(boia.x-2,boia.y-2+o,4,1)}
   // clima: pétalas, folhas, chuva ou neve
   pfx+=dt;if(!calmo&&pfx>.35){pfx=0;if(e!==3)add(X+Math.random()*vw,Y-4,-8-Math.random()*9,13+Math.random()*9,8,e===2?pick(['#dd8543','#f6b85a']):pick(['#ffc4d4','#fff3dc']),'p')}
@@ -420,7 +497,7 @@ function desenha(t,dt){const x=c2,hora=rodando?S.t:18.35+Math.sin(t/9000)*.15;
   if(po){x.globalAlpha=po*.3;x.fillStyle='#ff7a4a';x.fillRect(0,0,vw,vh);x.globalAlpha=1}
   if(es){const l=luz.getContext('2d');l.globalCompositeOperation='source-over';l.clearRect(0,0,vw,vh);l.globalAlpha=es;l.fillStyle='#141b4d';l.fillRect(0,0,vw,vh);l.globalAlpha=1;
     const L=[[23.5+9*T,59+15*T-85,34],[23.5+9*T+46,59+15*T-85,34],[30.5*T,14.3*T,42]];L.push(rodando?[S.x,S.y-14,46]:[41.2*T,15.4*T,46]);
-    const n=rodando?nC():8;for(let i=0;i<n;i++)L.push([43.5*T-32+JANELAS[i][0],14*T+4-168+JANELAS[i][1],20]);if(!rodando||S.fim)L.push([43.5*T,14*T+4-168+22,60]);if(!S.cartas[7])L.push([22.5*T,9.2*T,36]);
+    const n=rodando&&!S.fim?nJ():8;for(let i=0;i<n;i++)L.push([43.5*T-32+JANELAS[i][0],14*T+4-168+JANELAS[i][1],20]);if(!rodando||S.fim)L.push([43.5*T,14*T+4-168+22,60]);L.push([22.5*T,9.2*T,36]);if(vaga)for(const v of vaga.v)L.push([v.x,v.y-8,16]);
     l.globalCompositeOperation='destination-out';for(const[a,b,r]of L){const gx=a-X,gy=b-Y;if(gx<-r||gy<-r||gx>vw+r||gy>vh+r)continue;const g=l.createRadialGradient(gx,gy,0,gx,gy,r);g.addColorStop(0,'#000d');g.addColorStop(.5,'#0006');g.addColorStop(1,'#0000');l.fillStyle=g;l.fillRect(gx-r,gy-r,r*2,r*2)}
     x.drawImage(luz,0,0);x.globalCompositeOperation='lighter';for(const[a,b,r]of L.slice(rodando?4:3)){const gx=a-X,gy=b-Y,g=x.createRadialGradient(gx,gy,0,gx,gy,r*.6);g.addColorStop(0,'#ffb04a66');g.addColorStop(1,'#ffb04a00');x.fillStyle=g;x.fillRect(gx-r,gy-r,r*2,r*2)}
     if(!rodando||(S.fim&&(!cena||feixe))){const ox=43.5*T-X,oy=14*T+4-168+22-Y,an=calmo?2.8:t/2600;for(const o of[0,Math.PI]){const g=x.createRadialGradient(ox,oy,0,ox,oy,330);g.addColorStop(0,'#ffe9a088');g.addColorStop(1,'#ffe9a000');x.fillStyle=g;x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+Math.cos(an+o-.13)*340,oy+Math.sin(an+o-.13)*190);x.lineTo(ox+Math.cos(an+o+.13)*340,oy+Math.sin(an+o+.13)*190);x.fill()}x.fillStyle='#fff6cf';x.fillRect(ox-5,oy-4,10,9)}
@@ -431,13 +508,13 @@ function desenha(t,dt){const x=c2,hora=rodando?S.t:18.35+Math.sin(t/9000)*.15;
 }
 
 /* ---------- início ---------- */
-function entrar(s,novoJogo){ligaSom();S=s;if(est()!==estacaoChao)pintaChao(est());if(novoJogo)conchasDoDia();rodando=true;$('titulo').hidden=true;$('hud').hidden=false;hud();salvar();
-  if(novoJogo)painel(async()=>{await falar(ELA_N,`${CONFIG.ela.nome}, bem-vinda à Ilha do Farol. A casinha branca é sua, e a horta também.`,['Continuar']);await falar(ELA_N,matchMedia('(pointer:coarse)').matches?'Arraste o dedo na tela para andar. O botão redondo faz tudo o que der para fazer ali.':'Ande com as setas ou WASD. A tecla E faz tudo o que der para fazer ali. Troque de ferramenta com 1 a 5.',['Vamos lá'])})}
+function entrar(s,novoJogo){ligaSom();S=s;if(est()!==estacaoChao)pintaChao(est());if(novoJogo)conchasDoDia();rodando=true;$('titulo').hidden=true;posiciona();$('hud').hidden=false;hud();salvar();
+  if(novoJogo)painel(async()=>{await falar(ELA_N,`${CONFIG.ela.nome}, bem-vinda à Ilha do Farol. A casinha branca é sua, e a horta também.`,['Continuar']);await falar(ELA_N,matchMedia('(pointer:coarse)').matches?'Arraste o dedo na tela para andar. O botão redondo faz tudo o que der para fazer ali.':'Ande com as setas ou WASD. A tecla E faz tudo o que der para fazer ali. Troque de ferramenta com 1 a 5.',['Vamos lá']);await falar(null,`Tem alguém no caminho da praça querendo falar com você.`)})}
 const ELA_N={n:CONFIG.ela.nome,f:ELA};
 const salvo=ler();if(salvo){$('bcont').hidden=false;$('bnovo').textContent='Novo jogo';$('bnovo').classList.add('b2')}
 $('bcont').onclick=()=>entrar(salvo);
 $('bnovo').onclick=async()=>{if(salvo&&await falar(null,'Começar de novo apaga o jogo salvo.',['Cancelar','Apagar e começar'])!==1)return;entrar(novo(),true)};
 addEventListener('pagehide',salvar);document.addEventListener('visibilitychange',()=>{if(document.hidden){salvar();A?.suspend?.()}else if(rodando)A?.resume?.()});
 mede();pintaChao(0);folhaEla.onload=()=>{fatiaEla();requestAnimationFrame(quadro)};folhaEla.src='sprites/ela.png';
-window.ilha={get S(){return S},P,acao,agir,dormir,gato,MOR,alcance,I,ocupado:()=>ocupado};
+window.ilha={get S(){return S},parN,posiciona,vaga:()=>vaga,P,acao,agir,dormir,gato,MOR,alcance,I,ocupado:()=>ocupado};
 }
